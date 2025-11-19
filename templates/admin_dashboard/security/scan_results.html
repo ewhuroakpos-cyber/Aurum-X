@@ -1,0 +1,61 @@
+<!-- templates/admin_dashboard/security/scan_results.html -->
+{% extends "admin/base.html" %}
+
+{% block title %}Security Scan Results{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Security Scan Results</h1>
+        <a href="{% url 'admin_dashboard:security' %}" class="px-4 py-2 bg-gray-700 text-white rounded">Back to Security</a>
+    </div>
+
+    <div class="space-y-4">
+        {% if not findings %}
+        <div class="bg-green-500/10 border border-green-500/20 rounded-lg p-6">
+            <div class="flex items-center">
+                <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center mr-3">
+                    <i class="fas fa-check text-green-400"></i>
+                </div>
+                <div>
+                    <p class="font-medium text-green-400">All Clear</p>
+                    <p class="text-sm text-gray-400">No security issues were found in this scan.</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+            {% for finding in findings %}
+            <div class="p-6 rounded-lg {% if finding.severity == 'high' %}bg-red-500/10 border-red-500/20
+                                      {% elif finding.severity == 'medium' %}bg-yellow-500/10 border-yellow-500/20
+                                      {% else %}bg-green-500/10 border-green-500/20{% endif %} border">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full {% if finding.severity == 'high' %}bg-red-500/20
+                                                     {% elif finding.severity == 'medium' %}bg-yellow-500/20
+                                                     {% else %}bg-green-500/20{% endif %} 
+                              flex items-center justify-center mr-3">
+                        <i class="fas {% if finding.severity == 'high' %}fa-exclamation-triangle text-red-400
+                                      {% elif finding.severity == 'medium' %}fa-exclamation-circle text-yellow-400
+                                      {% else %}fa-info-circle text-green-400{% endif %} text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium">{{ finding.type|capfirst }}</p>
+                        <p class="text-sm text-gray-400">{{ finding.details }}</p>
+                    </div>
+                </div>
+                
+                {% if finding.recommendations %}
+                <div class="mt-4 ml-11">
+                    <p class="text-sm font-medium text-gray-400 mb-2">Recommendations:</p>
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-300">
+                        {% for rec in finding.recommendations %}
+                            <li>{{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

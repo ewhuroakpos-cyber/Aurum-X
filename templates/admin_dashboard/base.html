@@ -1,0 +1,251 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AurumX Admin Dashboard{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0b0b0d',
+                        secondary: '#1a202c',
+                        accent: '#f59e0b',
+                        'accent-dark': '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gold-gradient {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #1a202c 0%, #0b0b0d 100%);
+            border-right: 1px solid #374151;
+        }
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        .sidebar-item {
+            color: #9ca3af;
+            transition: all 0.3s ease;
+        }
+        .sidebar-item:hover {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        .sidebar-item.active {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border-left: 3px solid #f59e0b;
+        }
+        .card {
+            background: rgba(31, 41, 55, 0.8);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .stat-card {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.9) 0%, rgba(17, 24, 39, 0.9) 100%);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+        .page-content {
+            display: none;
+        }
+        .page-content.active {
+            display: block;
+        }
+        .sidebar-text {
+            transition: opacity 0.3s ease;
+        }
+        .sidebar.collapsed .sidebar-text {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100" data-current-view="{{ request.resolver_match.url_name }}">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div id="sidebar" class="sidebar fixed h-full overflow-y-auto transition-all duration-300">
+            <div class="p-5 flex items-center justify-between border-b border-gray-700">
+                <div class="flex items-center">
+                    <a href="{% url 'website:home' %}">
+                        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-black font-bold mr-3">
+                            <i class="fas fa-coins"></i>
+                        </div>
+                        <span class="sidebar-text text-xl font-bold">AurumX Admin</span>
+                    </a>
+                </div>
+                <button id="sidebarToggle" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <div class="p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="{% url 'admin_dashboard:dashboard' %}" class="sidebar-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-home w-6"></i>
+                            <span class="sidebar-text ml-3">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:users' %}" class="sidebar-item {% if request.resolver_match.url_name == 'users' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-users w-6"></i>
+                            <span class="sidebar-text ml-3">Users</span>
+                            <span class="sidebar-text ml-auto bg-amber-500 text-black text-xs px-2 py-1 rounded-full">{{ total_users|default:"24" }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:holdings' %}" class="sidebar-item {% if request.resolver_match.url_name == 'holdings' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-coins w-6"></i>
+                            <span class="sidebar-text ml-3">Gold Holdings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:transactions' %}" class="sidebar-item {% if request.resolver_match.url_name == 'transactions' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-exchange-alt w-6"></i>
+                            <span class="sidebar-text ml-3">Transactions</span>
+                            <span class="sidebar-text ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">{{ pending_transactions|default:"3" }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:vaults' %}" class="sidebar-item {% if request.resolver_match.url_name == 'vaults' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-warehouse w-6"></i>
+                            <span class="sidebar-text ml-3">Vaults</span>
+                        </a>
+                    </li>
+                        <li>
+                            <a href="{% url 'admin_dashboard:inspection_requests' %}" class="sidebar-item {% if request.resolver_match.url_name == 'inspection_requests' %}active{% endif %} flex items-center p-3 rounded-lg">
+                                <i class="fas fa-search w-6"></i>
+                                <span class="sidebar-text ml-3">Inspection Requests</span>
+                            </a>
+                        </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:security' %}" class="sidebar-item {% if request.resolver_match.url_name == 'security' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-shield-alt w-6"></i>
+                            <span class="sidebar-text ml-3">Security</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:approvals' %}" class="sidebar-item {% if request.resolver_match.url_name == 'approvals' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-check-double w-6"></i>
+                            <span class="sidebar-text ml-3">Approvals</span>
+                            <span class="sidebar-text ml-auto bg-yellow-500 text-black text-xs px-2 py-1 rounded-full">{{ pending_approvals|default:"5" }}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:analytics' %}" class="sidebar-item {% if request.resolver_match.url_name == 'analytics' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-chart-line w-6"></i>
+                            <span class="sidebar-text ml-3">Analytics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin_dashboard:settings' %}" class="sidebar-item {% if request.resolver_match.url_name == 'settings' %}active{% endif %} flex items-center p-3 rounded-lg">
+                            <i class="fas fa-cog w-6"></i>
+                            <span class="sidebar-text ml-3">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="mt-10 pt-6 border-t border-gray-700">
+                    <div class="px-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="sidebar-text ml-3">
+                                <p class="font-medium">{{ request.user.username }}</p>
+                                <p class="text-sm text-gray-400">{{ request.user.email }}</p>
+                            </div>
+                        </div>
+                        <a href="{% url 'authentication:signout' %}" class="mt-4 w-full py-2 bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors flex items-center justify-center">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span class="sidebar-text ml-2">Sign Out</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content flex-1 overflow-y-auto" style="margin-left: 280px;">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+            
+            sidebar.classList.toggle('collapsed');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                mainContent.style.marginLeft = '80px';
+            } else {
+                mainContent.style.marginLeft = '280px';
+            }
+        });
+
+        // Auto-refresh dashboard stats
+        function refreshDashboardStats() {
+            fetch('{% url "admin_dashboard:api_dashboard_stats" %}')
+                .then(response => response.json())
+                .then(data => {
+                    // Update stats on the page
+                    console.log('Dashboard stats updated:', data);
+                })
+                .catch(error => {
+                    console.error('Error refreshing stats:', error);
+                });
+        }
+
+        // Refresh stats every 30 seconds when on dashboard (checked at runtime)
+        if (document.body.dataset.currentView === 'dashboard') {
+            setInterval(refreshDashboardStats, 30000);
+        }
+
+        // Notification handling
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click handlers for notification bell
+            const notificationBell = document.querySelector('.notification-dot');
+            if (notificationBell) {
+                notificationBell.addEventListener('click', function() {
+                    // Show notification dropdown
+                    console.log('Show notifications');
+                });
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+    {% if request.resolver_match.url_name in 'security,security_event_list,security_event_detail,ip_blocks' %}
+    <script src="{% static 'admin/js/security.js' %}"></script>
+    {% endif %}
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ title }} | AurumX Admin{% endblock %}</title>
+    
+    <!-- External Dependencies -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0b0b0d',
+                        secondary: '#1a202c',
+                        accent: '#f59e0b',
+                        'accent-dark': '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: #0f0f13;
+            color: #f3f4f6;
+            overflow-x: hidden;
+            display: flex;
+            height: 100vh;
+        }
+
+        .gold-gradient {
+            background: linear-gradient(to bottom right, #f59e0b, #d97706, #f59e0b);
+        }
+
+        .sidebar {
+            width: 260px;
+            transition: all 0.3s ease;
+            background: linear-gradient(180deg, #1a202c 0%, #0b0b0d 100%);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            transition: all 0.3s ease;
+            flex: 1;
+            overflow-y: auto;
+            background: #0f0f13;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #374151;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(to bottom right, #f59e0b, #d97706, #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: #0f0f13;
+            font-weight: 700;
+        }
+
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f3f4f6;
+        }
+
+        .sidebar-nav {
+            padding: 16px;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            color: #f3f4f6;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .sidebar-item.active {
+            background-color: rgba(245, 158, 11, 0.2);
+            border-left: 4px solid #f59e0b;
+            color: #f59e0b;
+        }
+
+        .sidebar-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            background: #f59e0b;
+            color: #0f0f13;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .sidebar-user {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid #374151;
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #374151;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: #f3f4f6;
+        }
+
+        .user-details p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .user-details .user-name {
+            font-weight: 500;
+            color: #f3f4f6;
+        }
+
+        .user-details .user-email {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px 16px;
+            background: #374151;
+            color: #f3f4f6;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #4a5568;
+        }
+
+        .content-header {
+            background: #1a202c;
+            border-bottom: 1px solid #374151;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .content-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f3f4f6;
+            margin: 0;
+        }
+
+        .content-subtitle {
+            color: #9ca3af;
+            font-size: 14px;
+            margin: 0;
+            margin-top: 4px;
+        }
+
+        .content-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            background: #374151;
+            border: 1px solid #4a5568;
+            border-radius: 8px;
+            padding: 8px 12px 8px 40px;
+            color: #f3f4f6;
+            font-size: 14px;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .language-selector {
+            background: #374151;
+            border: 1px solid #4a5568;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #f3f4f6;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-selector:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+
+        .content-body {
+            padding: 24px;
+        }
+
+        /* Django Admin Content Styling */
+        .module {
+            background: linear-gradient(145deg, #1a1c23, #15171e);
+            border: 1px solid #2d3748;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 24px;
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .module:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .module h2 {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f0f13;
+            padding: 16px 20px;
+            margin: -24px -24px 20px -24px;
+            font-weight: 600;
+            border-radius: 12px 12px 0 0;
+            border-bottom: none;
+        }
+
+        .module h3 {
+            background: linear-gradient(135deg, #1a202c, #2d3748);
+            color: #f59e0b;
+            padding: 12px 16px;
+            margin: 0 0 16px 0;
+            font-weight: 600;
+            border-radius: 8px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: transparent;
+        }
+
+        table th,
+        table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #2d3748;
+            color: #f3f4f6;
+        }
+
+        table th {
+            background: #1a202c;
+            font-weight: 600;
+            color: #f59e0b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        table tbody tr:hover {
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        /* Links */
+        a {
+            color: #f59e0b;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        a:hover {
+            color: #fcd34d;
+            text-decoration: underline;
+        }
+
+        /* Buttons */
+        .button,
+        input[type="submit"],
+        .default {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #0f0f13;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .button:hover,
+        input[type="submit"]:hover,
+        .default:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        /* Form elements */
+        input,
+        select,
+        textarea {
+            background: #1a202c;
+            border: 1px solid #374151;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #f3f4f6;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1);
+        }
+
+        /* Pagination */
+        .paginator {
+            background: #1a202c;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+        }
+
+        .paginator a {
+            background: #374151;
+            color: #f3f4f6;
+            padding: 8px 12px;
+            margin: 0 2px;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .paginator a:hover {
+            background: #f59e0b;
+            color: #0f0f13;
+        }
+
+        .paginator .this-page {
+            background: #f59e0b;
+            color: #0f0f13;
+            padding: 8px 12px;
+            margin: 0 2px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a202c;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a5568;
+        }
+
+        /* Responsive design */
+        /* Keep content within viewport; allow scrolling when needed */
+        .main-content { overflow-y: auto; }
+        .content-body { overflow-x: auto; }
+        #content { overflow-x: auto; }
+        .module { overflow-x: auto; }
+        .results { overflow-x: auto; }
+        table { max-width: 100%; }
+        img, canvas, svg, video { max-width: 100%; height: auto; }
+
+        /* Responsive layout */
+        @media (max-width: 1024px) {
+            .main-content { margin-left: 0; }
+            .sidebar {
+                transform: translateX(calc(-100% + 16px)); /* peek handle visible */
+                width: 320px; /* wider when opened on small screens */
+                box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            }
+            body.sidebar-open .sidebar { transform: translateX(0); }
+            .sidebar-text { display: inline; }
+            .sidebar-toggle { display: inline-flex; position: relative; z-index: 1100; }
+            .sidebar-backdrop { display: none; }
+            body.sidebar-open .sidebar-backdrop {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 900;
+            }
+            .content-header { padding: 16px; }
+            .content-body { padding: 16px; }
+            .search-input { width: 200px; }
+
+            /* Make wide tables scroll instead of overflowing */
+            table { display: block; overflow-x: auto; white-space: nowrap; }
+        }
+    </style>
+    
+    {% block extrahead %}{% endblock %}
+</head>
+
+<body>
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo">
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <span class="sidebar-title">AurumX Admin</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="{% url 'admin:index' %}" class="sidebar-item active" data-page="dashboard">
+                            <i class="fas fa-home sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.dashboard">Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:auth_user_changelist' %}" class="sidebar-item" data-page="users">
+                            <i class="fas fa-users sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.users">Users</span>
+                            <span class="sidebar-badge">24</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:portfolios_portfolio_changelist' %}" class="sidebar-item" data-page="holdings">
+                            <i class="fas fa-coins sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.holdings">Gold Holdings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:transactions_transaction_changelist' %}" class="sidebar-item" data-page="transactions">
+                            <i class="fas fa-exchange-alt sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.transactions">Transactions</span>
+                            <span class="sidebar-badge" style="background: #ef4444; color: white;">3</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:portfolios_vault_changelist' %}" class="sidebar-item" data-page="vaults">
+                            <i class="fas fa-warehouse sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.vaults">Vaults</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:admin_dashboard_securityevent_changelist' %}" class="sidebar-item" data-page="security">
+                            <i class="fas fa-shield-alt sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.security">Security</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:admin_dashboard_approvalrequest_changelist' %}" class="sidebar-item" data-page="approvals">
+                            <i class="fas fa-check-double sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.approvals">Approvals</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:admin_dashboard_emailconfig_changelist' %}" class="sidebar-item" data-page="settings">
+                            <i class="fas fa-cog sidebar-icon"></i>
+                            <span class="sidebar-text" data-i18n="sidebar.settings">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+                
+                <div class="sidebar-user">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-details">
+                            <p class="user-name">Admin User</p>
+                            <p class="user-email">admin@aurumx.com</p>
+                        </div>
+                    </div>
+                    <form method="post" action="{% url 'admin:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span data-i18n="sidebar.logout">Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="content-header">
+                <div class="flex items-center gap-3">
+                    <button id="sidebarToggle" class="sidebar-toggle items-center justify-center w-10 h-10 rounded-md bg-gray-700 text-gray-200 hover:bg-gray-600 lg:hidden" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="content-title" data-i18n="dashboard.title">{{ title|default:"Dashboard Overview" }}</h1>
+                    <p class="content-subtitle" data-i18n="dashboard.subtitle">
+                        {% if title == "Site administration" %}
+                            Welcome back, Admin. Here's what's happening with AurumX today.
+                        {% else %}
+                            Manage and monitor your AurumX platform
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="content-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search..." data-i18n="common.search">
+                    </div>
+                    <select class="language-selector" id="localeSelect">
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+            </header>
+            
+            <div class="content-body">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    </div>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Sidebar toggle for mobile
+        (function(){
+            const toggle = document.getElementById('sidebarToggle');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const sidebar = document.querySelector('.sidebar');
+            function openSidebar(){ document.body.classList.add('sidebar-open'); if (toggle) toggle.setAttribute('aria-expanded', 'true'); }
+            function closeSidebar(){ document.body.classList.remove('sidebar-open'); if (toggle) toggle.setAttribute('aria-expanded', 'false'); }
+            if (toggle) toggle.addEventListener('click', function(){
+                if (document.body.classList.contains('sidebar-open')) { closeSidebar(); } else { openSidebar(); }
+            });
+            if (backdrop) backdrop.addEventListener('click', closeSidebar);
+            // Allow tapping the peeked sidebar edge to open fully
+            if (sidebar) sidebar.addEventListener('click', function(){
+                if (window.innerWidth < 1024 && !document.body.classList.contains('sidebar-open')) {
+                    openSidebar();
+                }
+            }, { capture: true });
+            // Close sidebar after navigation on small screens
+            document.addEventListener('click', function(e){
+                const link = e.target.closest && e.target.closest('.sidebar .sidebar-item');
+                if (link && window.innerWidth < 1024) {
+                    closeSidebar();
+                }
+            });
+            window.addEventListener('resize', () => { if (window.innerWidth >= 1024) closeSidebar(); });
+        })();
+
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const localeSelect = document.getElementById('localeSelect');
+            if (localeSelect) {
+                localeSelect.addEventListener('change', function() {
+                    localStorage.setItem('locale', this.value);
+                    console.log('Language changed to:', this.value);
+                });
+                
+                // Set current language
+                const currentLocale = localStorage.getItem('locale') || 'en';
+                localeSelect.value = currentLocale;
+            }
+        });
+
+        // Dashboard functionality
+        let currentPage = 'dashboard';
+        
+        // Page navigation
+        function showPage(pageId) {
+            currentPage = pageId;
+            
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            
+            // Show/hide page content
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+            
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+            }
+        }
+
+        // Modal system
+        function openModal(title, content, onConfirm) {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.className = 'fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center';
+            modalOverlay.innerHTML = `
+                <div class="bg-gray-800 rounded-lg p-6 max-w-md w-full mx-4">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold">${title}</h3>
+                        <button class="text-gray-400 hover:text-white modal-close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="mb-4">${content}</div>
+                    <div class="flex justify-end space-x-3">
+                        <button class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg modal-cancel">
+                            Cancel
+                        </button>
+                        <button class="bg-amber-500 hover:bg-amber-600 text-black px-4 py-2 rounded-lg modal-confirm">
+                            Confirm
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modalOverlay);
+            
+            // Event listeners
+            modalOverlay.querySelector('.modal-close').onclick = () => document.body.removeChild(modalOverlay);
+            modalOverlay.querySelector('.modal-cancel').onclick = () => document.body.removeChild(modalOverlay);
+            modalOverlay.querySelector('.modal-confirm').onclick = () => {
+                if (onConfirm) onConfirm();
+                document.body.removeChild(modalOverlay);
+            };
+            
+            modalOverlay.onclick = (e) => {
+                if (e.target === modalOverlay) {
+                    document.body.removeChild(modalOverlay);
+                }
+            };
+        }
+
+        // Make functions globally available
+        window.showPage = showPage;
+        window.openModal = openModal;
+    </script>
+    
+    {% block extrajs %}{% endblock %}
+</body>
+</html>
+

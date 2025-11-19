@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Audits - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<!-- Audits Section -->
+<section id="audits-section" class="dashboard-section">
+    <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold">Audit Reports</h1>
+            <div class="text-xs text-gray-400 mt-1">Third-party audits and compliance reports</div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Export All</button>
+            <button class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Request Audit</button>
+        </div>
+    </div>
+
+    <!-- Audit Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-green-400/20 flex items-center justify-center text-lg">✅</div>
+                <div>
+                    <div class="text-xs text-gray-400">Audit Status</div>
+                    <div class="text-lg font-semibold text-green-400">Compliant</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-400/20 flex items-center justify-center text-lg">📊</div>
+                <div>
+                    <div class="text-xs text-gray-400">Total Audits</div>
+                    <div class="text-lg font-semibold">{{ total_audits|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-400/20 flex items-center justify-center text-lg">🏆</div>
+                <div>
+                    <div class="text-xs text-gray-400">Compliance Score</div>
+                    <div class="text-lg font-semibold">98.5%</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-purple-400/20 flex items-center justify-center text-lg">🔍</div>
+                <div>
+                    <div class="text-xs text-gray-400">Next Audit</div>
+                    <div class="text-lg font-semibold">Nov 15</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Audits -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- Audit Timeline -->
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-sm text-gray-300">Audit Timeline</div>
+                    <div class="text-lg font-semibold">Recent Activity</div>
+                </div>
+                <select class="p-2 rounded-md bg-black/20 border border-gray-700 text-sm">
+                    <option>Last 6 months</option>
+                    <option>Last year</option>
+                    <option>All time</option>
+                </select>
+            </div>
+
+            <div class="space-y-4">
+                {% for audit in recent_audits %}
+                <div class="flex items-start gap-3 p-3 rounded-lg {% if audit.status == 'passed' %}bg-green-400/10 border border-green-400/20{% elif audit.status == 'failed' %}bg-red-400/10 border border-red-400/20{% else %}bg-blue-400/10 border border-blue-400/20{% endif %}">
+                    <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-xs">🔍</div>
+                    <div class="flex-1">
+                        <div class="font-semibold text-sm">{{ audit.vault.name }}</div>
+                        <div class="text-xs text-gray-400">{{ audit.performed_at|date:"M d, Y" }} • {{ audit.auditor }}</div>
+                        <div class="text-xs {% if audit.status == 'passed' %}text-green-400{% elif audit.status == 'failed' %}text-red-400{% else %}text-blue-400{% endif %} mt-1">Status: {{ audit.get_status_display }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-xs text-gray-400">No audits recorded yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Audit Details -->
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="text-sm text-gray-300 mb-3">Latest Audit Report</div>
+            <div class="space-y-4">
+                <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="font-semibold">Proof-of-Reserve</div>
+                        <div class="text-xs text-green-400 bg-green-400/10 px-2 py-1 rounded">Passed</div>
+                    </div>
+                    <div class="text-xs text-gray-400 mb-3">Big4 Firm • August 15, 2025</div>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span>Total Reserves Verified:</span>
+                            <span class="font-semibold">100%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Chain Verification:</span>
+                            <span class="font-semibold text-green-400">✓ Complete</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Physical Inspection:</span>
+                            <span class="font-semibold text-green-400">✓ Passed</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button class="flex-1 px-3 py-2 rounded-md border border-gray-700 hover:bg-white/5 transition-colors text-xs">View Report</button>
+                    <button class="px-3 py-2 rounded-md bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors text-xs">Download PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compliance Dashboard -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="text-sm text-gray-300 mb-3">Compliance Dashboard</div>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-green-400/20 flex items-center justify-center text-xs">✓</div>
+                        <div>
+                            <div class="font-semibold text-sm">KYC/AML Compliance</div>
+                            <div class="text-xs text-gray-400">Customer verification</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-green-400">100%</div>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-green-400/20 flex items-center justify-center text-xs">✓</div>
+                        <div>
+                            <div class="font-semibold text-sm">Data Protection</div>
+                            <div class="text-xs text-gray-400">GDPR compliance</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-green-400">100%</div>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-green-400/20 flex items-center justify-center text-xs">✓</div>
+                        <div>
+                            <div class="font-semibold text-sm">Financial Regulations</div>
+                            <div class="text-xs text-gray-400">Banking compliance</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-green-400">100%</div>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-yellow-400/20 flex items-center justify-center text-xs">⚠</div>
+                        <div>
+                            <div class="font-semibold text-sm">Tax Reporting</div>
+                            <div class="text-xs text-gray-400">Quarterly reports</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-yellow-400">Pending</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="text-sm text-gray-300 mb-3">Quick Actions</div>
+            <div class="space-y-3">
+                <button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">Request New Audit</button>
+                <button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">Download Certificates</button>
+                <button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">View Compliance</button>
+                <button class="w-full px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors text-sm">Contact Auditor</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+
+
+

@@ -1,0 +1,262 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Gold Holdings - AurumX Admin{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-bold">Gold Holdings</h1>
+        <p class="text-gray-400">Manage and track all gold holdings across vaults</p>
+    </div>
+    <div class="flex items-center space-x-4">
+        <button class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors">
+            Export Report
+        </button>
+        <button class="px-4 py-2 bg-amber-500 text-black rounded-lg hover:bg-amber-600 transition-colors" onclick="refreshGoldPrice()">
+            Refresh Data
+        </button>
+    </div>
+</header>
+
+<!-- Holdings Summary -->
+<div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Total Gold Holdings</p>
+                <h3 class="text-3xl font-bold mt-2">{{ total_holdings_oz|floatformat:0|default:"12,405" }} oz</h3>
+                <p class="text-green-400 text-sm mt-1">Price source: GoldAPI</p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center">
+                <i class="fas fa-coins text-amber-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Total Value</p>
+                <h3 class="text-3xl font-bold mt-2">${{ total_holdings_value|floatformat:0|default:"21,756,000" }}</h3>
+                <p class="text-green-400 text-sm mt-1">Live pricing</p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                <i class="fas fa-dollar-sign text-green-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Active Vaults</p>
+                <h3 class="text-3xl font-bold mt-2">{{ vaults|length|default:"4" }}</h3>
+                <p class="text-green-400 text-sm mt-1">All operational</p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                <i class="fas fa-warehouse text-purple-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Holdings Distribution Chart -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Holdings Distribution</h3>
+        <div class="h-64">
+            <canvas id="holdingsDistributionChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Holdings by Vault</h3>
+        <div class="space-y-4">
+            {% for vault in vault_stats %}
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-lg bg-amber-500/20 flex items-center justify-center mr-3">
+                        <i class="fas fa-warehouse text-amber-400"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium">{{ vault.name }}</p>
+                        <p class="text-sm text-gray-400">{{ vault.location }}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="font-medium">{{ vault.total_holdings|floatformat:0|default:"0" }} oz</p>
+                    <p class="text-sm text-gray-400">${{ vault.total_value|floatformat:0|default:"0" }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <p>You Have No Holdings</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Holdings Table -->
+<div class="p-6">
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold">Detailed Holdings Report</h3>
+            <div class="flex items-center space-x-4">
+                <button class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600">
+                    Export CSV
+                </button>
+                <button class="px-4 py-2 bg-amber-500 text-black rounded-lg hover:bg-amber-600">
+                    Generate Report
+                </button>
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-gray-700">
+                        <th class="text-left py-3 px-4 text-gray-400">Vault</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Ounces (oz)</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Value (USD)</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Percentage</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Status</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Last Audit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for portfolio in portfolios %}
+                        {% for allocation in portfolio.allocations.all %}
+                        <tr class="border-b border-gray-800 hover:bg-gray-800/50">
+                            <td class="py-3 px-4">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center mr-3">
+                                        <i class="fas fa-warehouse text-amber-400 text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium">{{ allocation.vault.name }}</p>
+                                        <p class="text-sm text-gray-400">{{ allocation.vault.location }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <p class="font-medium">{{ allocation.amount|floatformat:2 }} oz</p>
+                            </td>
+                            <td class="py-3 px-4">
+                                <p class="font-medium">${{ allocation.current_value|floatformat:2 }}</p>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center">
+                                    <div class="w-16 bg-gray-700 rounded-full h-2 mr-2">
+                                        <div class="bg-amber-400 h-2 rounded-full" style="width: {{ allocation.percentage|default:0|floatformat:0 }}%"></div>
+                                    </div>
+                                    <span class="text-sm">{{ allocation.percentage }}%</span>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                {% if allocation.vault.is_active %}
+                                    <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Operational</span>
+                                {% else %}
+                                    <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">Maintenance</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 px-4 text-gray-400">
+                                Aug 15, 2025
+                            </td>
+                        </tr>
+                        <tr class="border-b border-gray-900 bg-black/20">
+                            <td colspan="6" class="py-2 px-4">
+                                <div class="flex items-center gap-2 text-xs">
+                                    <a href="/admin-dashboard/holdings/{{ portfolio.investor.id }}/{{ allocation.vault.id }}/adjust/" class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600">Adjust</a>
+                                    <a href="/admin-dashboard/holdings/{{ portfolio.investor.id }}/{{ allocation.vault.id }}/transfer/" class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600">Transfer</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-8 px-4 text-center text-gray-400">
+                            No holdings data available. Create some sample data or check your database.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    async function refreshGoldPrice() {
+        try {
+            const resp = await fetch('{% url "admin_dashboard:api_refresh_gold_price" %}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') || '' } });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Failed to refresh');
+            location.reload();
+        } catch (e) {
+            alert(e.message);
+        }
+    }
+    
+    function openAdjustModal(investorId, vaultId, vaultName) {
+        window.location.href = `/admin-dashboard/holdings/${investorId}/${vaultId}/adjust/`;
+    }
+
+    function openTransferModal(investorId, fromVaultId, vaultName) {
+        window.location.href = `/admin-dashboard/holdings/${investorId}/${fromVaultId}/transfer/`;
+    }
+
+    // Holdings Distribution Chart
+    const distributionCtx = document.getElementById('holdingsDistributionChart').getContext('2d');
+    new Chart(distributionCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Switzerland', 'Singapore', 'Dubai', 'Custody'],
+            datasets: [{
+                data: [41, 28, 21, 10],
+                backgroundColor: [
+                    'rgba(245, 158, 11, 0.8)',
+                    'rgba(245, 158, 11, 0.6)',
+                    'rgba(245, 158, 11, 0.4)',
+                    'rgba(245, 158, 11, 0.2)'
+                ],
+                borderColor: [
+                    'rgba(245, 158, 11, 1)',
+                    'rgba(245, 158, 11, 1)',
+                    'rgba(245, 158, 11, 1)',
+                    'rgba(245, 158, 11, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#9ca3af',
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}
+
+
+
+

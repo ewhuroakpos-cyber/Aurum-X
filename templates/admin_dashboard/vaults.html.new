@@ -1,0 +1,42 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Vault Management - AurumX Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+.stat-card {
+    background-color: #1F2937;
+    border: 1px solid #374151;
+    border-radius: 0.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Previous content remains the same -->
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'admin/js/vault-management.js' %}"></script>
+<script>
+document.getElementById('vaultForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    updateVaultSettings(
+        document.getElementById('vaultId').value,
+        {
+            name: formData.get('name'),
+            location: formData.get('location'),
+            monthly_storage_fee_per_ounce: formData.get('fee'),
+            total_capacity: formData.get('capacity'),
+            insurance_covered: formData.get('insurance') === 'on'
+        }
+    );
+});
+
+function closeVaultModal() {
+    document.getElementById('vaultModal').classList.add('hidden');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AurumX – Tokenized Gold</title>
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Animation replacements for Framer Motion */
+      .fade-in-up {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.6s forwards;
+      }
+      .fade-in {
+        opacity: 0;
+        animation: fadeIn 1s forwards;
+      }
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        const supportedLocales = ['en', 'fr', 'es', 'ar'];
+        function normalizeLocale(input) {
+          if (!input) return 'en';
+          const short = String(input).toLowerCase().split('-')[0];
+          return supportedLocales.includes(short) ? short : 'en';
+        }
+        let currentLocale = normalizeLocale(localStorage.getItem('locale') || navigator.language);
+        const translations = {
+          en: {
+            'app.title': 'AurumX – Tokenized Gold',
+            'nav.about': 'About',
+            'nav.platform': 'Platform',
+            'nav.vaults': 'Vaults',
+            'nav.tech': 'Technology',
+            'nav.membership': 'Membership',
+            'nav.contact': 'Contact',
+            'auth.signin': 'Sign in',
+            'cta.investNow': 'Invest Now',
+            'hero.title': 'Where gold meets the future of wealth.',
+            'hero.subtitle': 'Tokenized. Insured. Ethically sourced. Global custody with instant liquidity — built for institutions, family offices, and visionary investors.',
+            'hero.startInvesting': 'Start Investing',
+            'hero.explorePlatform': 'Explore Platform',
+            'feature.fractional': 'Fractional',
+            'feature.fractional.desc': 'Buy down to grams',
+            'feature.custody': 'Custody',
+            'feature.custody.desc': 'Brinks, JP Morgan',
+            'feature.insured': 'Insured',
+            'feature.insured.desc': '100% coverage',
+            'feature.tokenization': 'Tokenization',
+            'feature.tokenization.desc': 'Blockchain proof',
+            'dashboard.portfolioValue': 'Portfolio Value',
+            'dashboard.holdings': 'Holdings',
+            'dashboard.allocation': 'Allocation',
+            'dashboard.allocatedGold': 'Allocated Gold — Switzerland Vault',
+            'dashboard.viewAudit': 'View Audit',
+            'dashboard.transfer': 'Transfer',
+            'trust.title1': 'Blockchain Proof-of-Ownership',
+            'trust.desc1': 'Non-fungible token mapped to serial-numbered bullion with public, auditable attestations.',
+            'trust.title2': 'Institutional Custody',
+            'trust.desc2': 'Partnered with global vault operators and insured by leading market underwriters.',
+            'trust.title3': 'Real-time Audits',
+            'trust.desc3': 'Continuous proof-of-reserve and live vault telemetry available for premium members.',
+            'vaults.title': 'Global Vault Network',
+            'vaults.allocate': 'Allocate',
+            'membership.title': 'Membership & Exclusivity',
+            'membership.joinLimited': 'Join — Limited Spots',
+            'membership.applyInvite': 'Apply — Invite Only',
+            'membership.contactSovereign': 'Contact Sales — Sovereign Access Only',
+            'esg.title': 'ESG & Sustainable Sourcing',
+            'cta.final.title': 'Own the Future. Today.',
+            'cta.final.desc': 'Join AurumX and secure institutional-grade, tokenized gold holdings with absolute transparency. Access global vaulted gold, tokenized ownership, and exclusive investor networks.',
+            'cta.join': 'Join AurumX',
+            'cta.contact': 'Contact Sales',
+            'footer.slogan': 'Tokenized Gold · Institutional Grade',
+            'footer.terms': 'Terms',
+            'footer.privacy': 'Privacy',
+            'footer.security': 'Security',
+            'footer.support': 'Support',
+            'footer.copy': 'All rights reserved.'
+          },
+          fr: {
+            'app.title': 'AurumX – Or tokenisé',
+            'nav.about': 'À propos',
+            'nav.platform': 'Plateforme',
+            'nav.vaults': 'Coffres',
+            'nav.tech': 'Technologie',
+            'nav.membership': 'Adhésion',
+            'nav.contact': 'Contact',
+            'auth.signin': 'Se connecter',
+            'cta.investNow': 'Investir maintenant',
+            'hero.title': 'Là où l’or rencontre l’avenir de la richesse.',
+            'hero.subtitle': 'Tokenisé. Assuré. Approvisionnement éthique. Garde mondiale avec liquidité instantanée — pour institutions, family offices et investisseurs visionnaires.',
+            'hero.startInvesting': 'Commencer à investir',
+            'hero.explorePlatform': 'Explorer la plateforme',
+            'feature.fractional': 'Fractionné',
+            'feature.fractional.desc': 'Achat au gramme',
+            'feature.custody': 'Garde',
+            'feature.custody.desc': 'Brinks, JP Morgan',
+            'feature.insured': 'Assuré',
+            'feature.insured.desc': 'Couverture 100%',
+            'feature.tokenization': 'Tokenisation',
+            'feature.tokenization.desc': 'Preuve blockchain',
+            'dashboard.portfolioValue': 'Valeur du portefeuille',
+            'dashboard.holdings': 'Avoirs',
+            'dashboard.allocation': 'Allocation',
+            'dashboard.allocatedGold': 'Or alloué — Coffre Suisse',
+            'dashboard.viewAudit': 'Voir l’audit',
+            'dashboard.transfer': 'Transférer',
+            'trust.title1': 'Preuve de propriété sur blockchain',
+            'trust.desc1': 'Jeton non fongible lié à des lingots numérotés avec attestations publiques.',
+            'trust.title2': 'Garde institutionnelle',
+            'trust.desc2': 'Partenaires opérateurs de coffres mondiaux et assurance leaders du marché.',
+            'trust.title3': 'Audits en temps réel',
+            'trust.desc3': 'Preuve de réserves continue et télémétrie des coffres en direct pour les membres premium.',
+            'vaults.title': 'Réseau mondial de coffres',
+            'vaults.allocate': 'Allouer',
+            'membership.title': 'Adhésion et exclusivité',
+            'membership.joinLimited': 'Rejoindre — Places limitées',
+            'membership.applyInvite': 'Postuler — Sur invitation',
+            'membership.contactSovereign': 'Contacter les ventes — Accès souverain uniquement',
+            'esg.title': 'ESG et approvisionnement durable',
+            'cta.final.title': 'Possédez le futur. Aujourd’hui.',
+            'cta.final.desc': 'Rejoignez AurumX et sécurisez de l’or tokenisé de niveau institutionnel avec une transparence totale.',
+            'cta.join': 'Rejoindre AurumX',
+            'cta.contact': 'Contacter les ventes',
+            'footer.slogan': 'Or tokenisé · Niveau institutionnel',
+            'footer.terms': 'Conditions',
+            'footer.privacy': 'Confidentialité',
+            'footer.security': 'Sécurité',
+            'footer.support': 'Support',
+            'footer.copy': 'Tous droits réservés.'
+          },
+          es: {
+            'app.title': 'AurumX – Oro tokenizado',
+            'nav.about': 'Acerca de',
+            'nav.platform': 'Plataforma',
+            'nav.vaults': 'Bóvedas',
+            'nav.tech': 'Tecnología',
+            'nav.membership': 'Membresía',
+            'nav.contact': 'Contacto',
+            'auth.signin': 'Iniciar sesión',
+            'cta.investNow': 'Invertir ahora',
+            'hero.title': 'Donde el oro se encuentra con el futuro de la riqueza.',
+            'hero.subtitle': 'Tokenizado. Asegurado. Origen ético. Custodia global con liquidez instantánea — para instituciones, family offices e inversores visionarios.',
+            'hero.startInvesting': 'Comenzar a invertir',
+            'hero.explorePlatform': 'Explorar plataforma',
+            'feature.fractional': 'Fraccionado',
+            'feature.fractional.desc': 'Compra por gramos',
+            'feature.custody': 'Custodia',
+            'feature.custody.desc': 'Brinks, JP Morgan',
+            'feature.insured': 'Asegurado',
+            'feature.insured.desc': 'Cobertura 100%',
+            'feature.tokenization': 'Tokenización',
+            'feature.tokenization.desc': 'Prueba en blockchain',
+            'dashboard.portfolioValue': 'Valor de la cartera',
+            'dashboard.holdings': 'Reservas',
+            'dashboard.allocation': 'Asignación',
+            'dashboard.allocatedGold': 'Oro asignado — Bóveda Suiza',
+            'dashboard.viewAudit': 'Ver auditoría',
+            'dashboard.transfer': 'Transferir',
+            'trust.title1': 'Prueba de propiedad en blockchain',
+            'trust.desc1': 'NFT mapeado a lingotes numerados con atestaciones públicas.',
+            'trust.title2': 'Custodia institucional',
+            'trust.desc2': 'Socios operadores de bóvedas globales y aseguradoras líderes.',
+            'trust.title3': 'Auditorías en tiempo real',
+            'trust.desc3': 'Prueba de reservas continua y telemetría en vivo para miembros premium.',
+            'vaults.title': 'Red global de bóvedas',
+            'vaults.allocate': 'Asignar',
+            'membership.title': 'Membresía y exclusividad',
+            'membership.joinLimited': 'Unirse — Plazas limitadas',
+            'membership.applyInvite': 'Aplicar — Solo con invitación',
+            'membership.contactSovereign': 'Contactar ventas — Acceso soberano',
+            'esg.title': 'ESG y abastecimiento sostenible',
+            'cta.final.title': 'Posee el futuro. Hoy.',
+            'cta.final.desc': 'Únete a AurumX y asegura oro tokenizado de nivel institucional con total transparencia.',
+            'cta.join': 'Unirse a AurumX',
+            'cta.contact': 'Contactar ventas',
+            'footer.slogan': 'Oro tokenizado · Nivel institucional',
+            'footer.terms': 'Términos',
+            'footer.privacy': 'Privacidad',
+            'footer.security': 'Seguridad',
+            'footer.support': 'Soporte',
+            'footer.copy': 'Todos los derechos reservados.'
+          },
+          ar: {
+            'app.title': 'AurumX – الذهب المرمّز',
+            'nav.about': 'نبذة',
+            'nav.platform': 'المنصة',
+            'nav.vaults': 'الخزائن',
+            'nav.tech': 'التقنية',
+            'nav.membership': 'العضوية',
+            'nav.contact': 'تواصل',
+            'auth.signin': 'تسجيل الدخول',
+            'cta.investNow': 'استثمر الآن',
+            'hero.title': 'حيث يلتقي الذهب بمستقبل الثروة.',
+            'hero.subtitle': 'مُرمّز. مؤمّن. مصدر أخلاقي. حفظ عالمي بسيولة فورية — للمؤسسات ومكاتب العائلات والمستثمرين الروّاد.',
+            'hero.startInvesting': 'ابدأ الاستثمار',
+            'hero.explorePlatform': 'استكشف المنصة',
+            'feature.fractional': 'جزئي',
+            'feature.fractional.desc': 'شراء حتى الغرام',
+            'feature.custody': 'الحفظ',
+            'feature.custody.desc': 'Brinks, JP Morgan',
+            'feature.insured': 'مؤمّن',
+            'feature.insured.desc': 'تغطية 100%',
+            'feature.tokenization': 'الترميز',
+            'feature.tokenization.desc': 'إثبات البلوكشين',
+            'dashboard.portfolioValue': 'قيمة المحفظة',
+            'dashboard.holdings': 'المقتنيات',
+            'dashboard.allocation': 'التوزيع',
+            'dashboard.allocatedGold': 'ذهب مخصص — خزينة سويسرا',
+            'dashboard.viewAudit': 'عرض التدقيق',
+            'dashboard.transfer': 'تحويل',
+            'trust.title1': 'إثبات الملكية على البلوكشين',
+            'trust.desc1': 'رمز غير قابل للاستبدال مرتبط بسبائك مرقمة مع شهادات علنية.',
+            'trust.title2': 'حفظ مؤسسي',
+            'trust.desc2': 'شركاء خزائن عالميون وتأمين من رواد السوق.',
+            'trust.title3': 'تدقيقات لحظية',
+            'trust.desc3': 'إثبات احتياطي مستمر وتليمترية مباشرة للأعضاء المميزين.',
+            'vaults.title': 'شبكة خزائن عالمية',
+            'vaults.allocate': 'تخصيص',
+            'membership.title': 'العضوية والحصرية',
+            'membership.joinLimited': 'انضم — أماكن محدودة',
+            'membership.applyInvite': 'قدّم — بدعوة فقط',
+            'membership.contactSovereign': 'تواصل مع المبيعات — وصول سيادي فقط',
+            'esg.title': 'الاستدامة والمسؤولية',
+            'cta.final.title': 'امتلك المستقبل. اليوم.',
+            'cta.final.desc': 'انضم إلى AurumX وامتلك ذهبًا مرمّزًا بمستوى مؤسسي مع شفافية كاملة.',
+            'cta.join': 'انضم إلى AurumX',
+            'cta.contact': 'تواصل مع المبيعات',
+            'footer.slogan': 'ذهب مرمّز · مستوى مؤسسي',
+            'footer.terms': 'الشروط',
+            'footer.privacy': 'الخصوصية',
+            'footer.security': 'الأمان',
+            'footer.support': 'الدعم',
+            'footer.copy': 'جميع الحقوق محفوظة.'
+          }
+        };
+        function t(key) {
+          const dict = translations[currentLocale] || translations.en;
+          return dict[key] || translations.en[key] || '';
+        }
+        function applyTranslations() {
+          document.title = t('app.title');
+          document.documentElement.lang = currentLocale;
+          document.documentElement.dir = currentLocale === 'ar' ? 'rtl' : 'ltr';
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (key) el.textContent = t(key);
+          });
+          document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.getAttribute('data-i18n-placeholder');
+            if (key) el.setAttribute('placeholder', t(key));
+          });
+          document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+            const key = el.getAttribute('data-i18n-aria-label');
+            if (key) el.setAttribute('aria-label', t(key));
+          });
+        }
+        function setLocale(next) {
+          currentLocale = normalizeLocale(next);
+          localStorage.setItem('locale', currentLocale);
+          applyTranslations();
+        }
+        window.__i18n = { setLocale, applyTranslations, get locale() { return currentLocale; } };
+        document.addEventListener('DOMContentLoaded', function () {
+          const select = document.getElementById('localeSelect');
+          if (select) {
+            select.value = currentLocale;
+            select.addEventListener('change', function (e) { setLocale(e.target.value); });
+          }
+          applyTranslations();
+        });
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-[#0b0b0d] text-gray-100 antialiased">
+    <!-- Top nav -->
+    <header class="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <div
+          class="w-10 h-10 rounded-2xl bg-gradient-to-br from-yellow-400 via-amber-400 to-yellow-500 shadow-lg flex items-center justify-center text-black font-bold"
+        >
+          A
+        </div>
+        <div class="hidden sm:block">
+          <div class="font-semibold text-lg">AurumX</div>
+          <div class="text-xs text-gray-400">
+            Tokenized Gold. Institutional Grade.
+          </div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex gap-6 items-center text-sm text-gray-300">
+        <a class="hover:text-white" href="#" data-i18n="nav.about">About</a>
+        <a class="hover:text-white" href="#" data-i18n="nav.platform">Platform</a>
+        <a class="hover:text-white" href="#" data-i18n="nav.vaults">Vaults</a>
+        <a class="hover:text-white" href="#" data-i18n="nav.tech">Technology</a>
+        <a class="hover:text-white" href="#" data-i18n="nav.membership">Membership</a>
+        <a class="hover:text-white" href="#" data-i18n="nav.contact">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <select id="localeSelect" class="bg-gray-800 text-gray-200 text-xs px-2 py-1 rounded-lg border border-gray-700">
+          <option value="en">EN</option>
+          <option value="fr">FR</option>
+          <option value="es">ES</option>
+          <option value="ar">AR</option>
+        </select>
+        <a href="aurumx-signin.htm">
+          <button class="hidden sm:inline-block px-4 py-2 border border-gray-700 rounded-lg text-sm">
+            <span data-i18n="auth.signin">Sign in</span>
+          </button>
+        </a>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="aurumx-invest.htm">
+        <button
+          class="bg-amber-400 hover:shadow-2xl px-5 py-2 rounded-2xl text-black font-semibold"
+        >
+          <span data-i18n="cta.investNow">Invest Now</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <main class="max-w-7xl mx-auto px-6 pb-20">
+      <section
+        class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mt-6"
+      >
+        <div class="space-y-6">
+          <h1
+            class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight fade-in-up"
+          >
+            <span data-i18n="hero.title">Where gold meets the future of wealth.</span>
+          </h1>
+
+          <p
+            class="text-gray-300 max-w-xl fade-in"
+            style="animation-delay:0.2s"
+          >
+            <span data-i18n="hero.subtitle">Tokenized. Insured. Ethically sourced. Global custody with instant liquidity — built for institutions, family offices, and visionary investors.</span>
+          </p>
+
+          <div class="flex gap-4">
+            <button
+              class="bg-amber-300 text-black px-6 py-3 rounded-2xl font-semibold shadow-lg hover:scale-105 transition-transform"
+            >
+              <span data-i18n="hero.startInvesting">Start Investing</span>
+            </button>
+
+            <button
+              class="px-6 py-3 rounded-2xl border border-gray-700 hover:scale-105 transition-transform"
+            >
+              <span data-i18n="hero.explorePlatform">Explore Platform</span>
+            </button>
+          </div>
+
+          <!-- Features -->
+          <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-gray-400">
+            <div class="p-3 border border-gray-800 rounded-lg">
+              <div class="font-semibold text-gray-100" data-i18n="feature.fractional">Fractional</div>
+              <div class="text-gray-400" data-i18n="feature.fractional.desc">Buy down to grams</div>
+            </div>
+            <div class="p-3 border border-gray-800 rounded-lg">
+              <div class="font-semibold text-gray-100" data-i18n="feature.custody">Custody</div>
+              <div class="text-gray-400" data-i18n="feature.custody.desc">Brinks, JP Morgan</div>
+            </div>
+            <div class="p-3 border border-gray-800 rounded-lg">
+              <div class="font-semibold text-gray-100" data-i18n="feature.insured">Insured</div>
+              <div class="text-gray-400" data-i18n="feature.insured.desc">100% coverage</div>
+            </div>
+            <div class="p-3 border border-gray-800 rounded-lg">
+              <div class="font-semibold text-gray-100" data-i18n="feature.tokenization">Tokenization</div>
+              <div class="text-gray-400" data-i18n="feature.tokenization.desc">Blockchain proof</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard preview -->
+        <div
+          class="relative w-full rounded-2xl overflow-hidden bg-gradient-to-br from-gray-900/60 to-black/60 border border-gray-800 p-6 shadow-2xl fade-in"
+        >
+          <div
+            class="absolute inset-0 opacity-40 bg-[url('https://picsum.photos/600/400?random=2')] bg-cover bg-center"
+          ></div>
+
+          <div class="relative z-10 grid grid-rows-3 gap-4">
+            <div class="flex items-center justify-between">
+              <div class="text-sm text-gray-300" data-i18n="dashboard.portfolioValue">Portfolio Value</div>
+              <div class="text-right">
+                <div class="text-2xl font-semibold">$12,540,320</div>
+                <div class="text-xs text-green-400">+3.2% (24h)</div>
+              </div>
+            </div>
+
+            <div class="bg-black/40 rounded-xl p-3 border border-gray-800">
+              <div
+                class="flex items-center justify-between text-xs text-gray-300 mb-2"
+              >
+                <div data-i18n="dashboard.holdings">Holdings</div>
+                <div data-i18n="dashboard.allocation">Allocation</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-10 h-10 rounded-md bg-amber-300/30 flex items-center justify-center font-medium"
+                >
+                  Au
+                </div>
+                <div class="flex-1 text-sm">
+                  <div class="font-semibold" data-i18n="dashboard.allocatedGold">Allocated Gold — Switzerland Vault</div>
+                  <div class="text-xs text-gray-400">5,200 oz</div>
+                </div>
+                <div class="text-sm">41%</div>
+              </div>
+            </div>
+
+            <div class="flex gap-3">
+              <button
+                class="flex-1 rounded-xl bg-white/6 py-3 border border-gray-700"
+              >
+                <span data-i18n="dashboard.viewAudit">View Audit</span>
+              </button>
+              <button
+                class="rounded-xl bg-amber-300 text-black px-6 py-3"
+              >
+                <span data-i18n="dashboard.transfer">Transfer</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust & Security -->
+      <section class="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 shadow-md">
+          <h3 class="font-semibold text-lg" data-i18n="trust.title1">Blockchain Proof-of-Ownership</h3>
+          <p class="text-sm text-gray-400 mt-2" data-i18n="trust.desc1">Non-fungible token mapped to serial-numbered bullion with public, auditable attestations.</p>
+        </div>
+        <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 shadow-md">
+          <h3 class="font-semibold text-lg" data-i18n="trust.title2">Institutional Custody</h3>
+          <p class="text-sm text-gray-400 mt-2" data-i18n="trust.desc2">Partnered with global vault operators and insured by leading market underwriters.</p>
+        </div>
+        <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 shadow-md">
+          <h3 class="font-semibold text-lg" data-i18n="trust.title3">Real-time Audits</h3>
+          <p class="text-sm text-gray-400 mt-2" data-i18n="trust.desc3">Continuous proof-of-reserve and live vault telemetry available for premium members.</p>
+        </div>
+      </section>
+
+      <!-- Global Vaults -->
+      <section
+        class="mt-12 bg-black/20 rounded-2xl p-6 border border-gray-800"
+      >
+        <div class="flex items-start justify-between gap-6">
+          <div class="w-full lg:w-2/3">
+            <h3 class="text-2xl font-semibold" data-i18n="vaults.title">Global Vault Network</h3>
+            <p class="text-sm text-gray-400 mt-2">
+              Choose where your bullion is physically stored. Each vault meets
+              audited security and insurance requirements.We safeguard <span class="font-semibold">over $56M in vaulted gold assets</span> worldwide. Security, diversification, and transparency guaranteed.</p>
+
+            <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div
+                class="p-4 border border-gray-800 rounded-xl bg-black/30"
+              >
+                <div class="font-semibold">Zurich</div>
+                <div class="text-xs text-gray-400">Switzerland</div>
+                <div class="text-xs text-gray-400 mt-2">100% insured</div>
+                <div class="mt-3">
+                  <button
+                    class="text-sm px-3 py-2 rounded-lg border border-gray-700"
+                  >
+                    <span data-i18n="vaults.allocate">Allocate</span>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="p-4 border border-gray-800 rounded-xl bg-black/30"
+              >
+                <div class="font-semibold">New York</div>
+                <div class="text-xs text-gray-400">USA</div>
+                <div class="text-xs text-gray-400 mt-2">100% insured</div>
+                <div class="mt-3">
+                  <button
+                    class="text-sm px-3 py-2 rounded-lg border border-gray-700"
+                  >
+                    <span data-i18n="vaults.allocate">Allocate</span>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="p-4 border border-gray-800 rounded-xl bg-black/30"
+              >
+                <div class="font-semibold">Johannesburg</div>
+                <div class="text-xs text-gray-400">SA</div>
+                <div class="text-xs text-gray-400 mt-2">100% insured</div>
+                <div class="mt-3">
+                  <button
+                    class="text-sm px-3 py-2 rounded-lg border border-gray-700"
+                  >
+                    <span data-i18n="vaults.allocate">Allocate</span>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="p-4 border border-gray-800 rounded-xl bg-black/30"
+              >
+                <div class="font-semibold">Accra</div>
+                <div class="text-xs text-gray-400">GH</div>
+                <div class="text-xs text-gray-400 mt-2">100% insured</div>
+                <div class="mt-3">
+                  <button
+                    class="text-sm px-3 py-2 rounded-lg border border-gray-700"
+                  >
+                    <span data-i18n="vaults.allocate">Allocate</span>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="p-4 border border-gray-800 rounded-xl bg-black/30"
+              >
+                <div class="font-semibold">Cairo</div>
+                <div class="text-xs text-gray-400">EGYPT</div>
+                <div class="text-xs text-gray-400 mt-2">100% insured</div>
+                <div class="mt-3">
+                  <button
+                    class="text-sm px-3 py-2 rounded-lg border border-gray-700"
+                  >
+                    <span data-i18n="vaults.allocate">Allocate</span>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="p-4 border border-gray-800 rounded-xl bg-black/30"
+              >
+                <div class="font-semibold">Singapore</div>
+                <div class="text-xs text-gray-400">Singapore</div>
+                <div class="text-xs text-gray-400 mt-2">100% insured</div>
+                <div class="mt-3">
+                  <button
+                    class="text-sm px-3 py-2 rounded-lg border border-gray-700"
+                  >
+                    <span data-i18n="vaults.allocate">Allocate</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hidden lg:block w-1/3">
+            <div
+              class="h-64 rounded-2xl border border-gray-800 bg-gradient-to-br from-gray-900 to-black/40 flex items-center justify-center"
+            >
+              <div class="text-center text-gray-400 text-sm">
+                Interactive vault map (placeholder)
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Membership & Exclusivity -->
+  <section class="mt-12">
+    <h3 class="text-2xl font-semibold" data-i18n="membership.title">Membership & Exclusivity</h3>
+    <p class="text-sm text-gray-400 mt-2 max-w-2xl">
+      Tailored plans for private investors, family offices, and sovereign clients. Concierge service and bespoke custody options for significant allocations. Membership is by invitation only.
+    </p>
+
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Aurum Standard -->
+      <div class="p-6 rounded-2xl border border-gray-800 bg-black/30">
+        <div class="text-sm text-amber-300 font-semibold">Aurum Standard</div>
+        <div class="font-semibold text-lg mt-2">$50,000/year</div>
+        <ul class="text-sm text-gray-400 mt-3 space-y-2">
+          <li>🌍 Global gold access with instant liquidity</li>
+          <li>⚖️ Fractional purchases as low as 1 gram</li>
+          <li>🏦 Standard insured custody</li>
+          <li>📊 Annual independent audits</li>
+          <li>✉️ Priority support within 24 hours</li>
+        </ul>
+        <div class="mt-4">
+          <button class="px-4 py-2 rounded-lg border border-gray-700" data-i18n="membership.joinLimited">Join — Limited Spots</button>
+        </div>
+      </div>
+
+      <!-- Aurum Elite -->
+      <div class="p-6 rounded-2xl border border-amber-300 bg-gradient-to-br from-black/20 to-black/10 shadow-lg">
+        <div class="text-sm text-amber-300 font-semibold">Aurum Elite</div>
+        <div class="font-semibold text-lg mt-2">$500,000/year</div>
+        <ul class="text-sm text-gray-400 mt-3 space-y-2">
+          <li>🤝 Dedicated personal broker</li>
+          <li>📡 Live vault telemetry & real-time security feed</li>
+          <li>🎩 Exclusive access to AurumX private clubs & VIP events (Davos, Monaco, Dubai)</li>
+          <li>💼 Concierge service for wealth planning & bespoke allocations</li>
+          <li>📑 Quarterly private audits & legal compliance team</li>
+        </ul>
+        <div class="mt-4">
+          <button class="px-6 py-2 rounded-2xl bg-amber-300 text-black font-semibold" data-i18n="membership.applyInvite">Apply — Invite Only</button>
+        </div>
+      </div>
+
+      <!-- Aurum Sovereign -->
+      <div class="p-6 rounded-2xl border border-gray-800 bg-black/30">
+        <div class="text-sm text-amber-300 font-semibold">Aurum Sovereign</div>
+        <div class="font-semibold text-lg mt-2">$5,000,000/year</div>
+        <ul class="text-sm text-gray-400 mt-3 space-y-2">
+          <li>🏛️ Family office integration with direct advisory</li>
+          <li>📜 Legacy & intergenerational wealth planning</li>
+          <li>👔 Board-level voting rights on strategic AurumX initiatives</li>
+          <li>🏰 Access to multi-country private vaults & diplomatic-level custody</li>
+          <li>🌐 White-glove concierge & bespoke security team</li>
+          <li>🚀 Direct partnership with AurumX innovation lab</li>
+        </ul>
+        <div class="mt-4">
+          <button class="px-4 py-2 rounded-lg border border-gray-700" data-i18n="membership.contactSovereign">Contact Sales — Sovereign Access Only</button>
+        </div>
+      </div>
+    </div>
+      <!-- ESG / Sustainability -->
+  <section class="mt-16 bg-black/20 border border-gray-800 rounded-2xl p-6">
+    <h3 class="text-2xl font-semibold" data-i18n="esg.title">ESG & Sustainable Sourcing</h3>
+    <p class="text-gray-400 text-sm mt-2 max-w-2xl">
+      AurumX is committed to ethical and sustainable gold sourcing. We only work with certified mines and partners who uphold high environmental and social standards.
+    </p>
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-4 bg-black/30 rounded-xl border border-gray-700">
+        <h4 class="font-semibold">Ethical Mining</h4>
+        <p class="text-gray-400 text-sm mt-1">No conflict zones. Fully traceable supply chain.</p>
+      </div>
+      <div class="p-4 bg-black/30 rounded-xl border border-gray-700">
+        <h4 class="font-semibold">Environmental Responsibility</h4>
+        <p class="text-gray-400 text-sm mt-1">Sustainable practices & minimal ecological footprint.</p>
+      </div>
+      <div class="p-4 bg-black/30 rounded-xl border border-gray-700">
+        <h4 class="font-semibold">Social Impact</h4>
+        <p class="text-gray-400 text-sm mt-1">Community development & fair labor standards.</p>
+      </div>
+    </div>
+  </section>
+
+      <!-- Final CTA -->
+      <section
+        class="mt-12 rounded-2xl p-10 text-center bg-gradient-to-br from-gray-900 to-black/50 border border-gray-800"
+      >
+        <h2 class="text-3xl font-extrabold" data-i18n="cta.final.title">Own the Future. Today.</h2>
+        <p class="text-gray-400 mt-2" data-i18n="cta.final.desc">Join AurumX and secure institutional-grade, tokenized gold holdings with absolute transparency. Access global vaulted gold, tokenized ownership, and exclusive investor networks.</p>
+        <div class="mt-6 flex items-center justify-center gap-4">
+          <button
+            class="px-8 py-3 rounded-2xl bg-amber-300 text-black font-semibold"
+          >
+            <span data-i18n="cta.join">Join AurumX</span>
+          </button>
+          <button
+            class="px-6 py-3 rounded-2xl border border-gray-700"
+          >
+            <span data-i18n="cta.contact">Contact Sales</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer
+        class="mt-12 border-t border-gray-800 pt-6 pb-24 text-sm text-gray-400"
+      >
+        <div
+          class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        >
+          <div>
+            <div class="font-semibold">AurumX</div>
+            <div class="text-xs text-gray-500" data-i18n="footer.slogan">Tokenized Gold · Institutional Grade</div>
+          </div>
+
+          <div class="flex gap-6">
+            <a href="#" data-i18n="footer.terms">Terms</a>
+            <a href="#" data-i18n="footer.privacy">Privacy</a>
+            <a href="#" data-i18n="footer.security">Security</a>
+            <a href="#" data-i18n="footer.support">Support</a>
+          </div>
+
+          <div class="text-xs text-gray-500">
+            © <span id="year"></span> AurumX. <span data-i18n="footer.copy">All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // auto update year
+      document.getElementById("year").textContent = new Date().getFullYear();
+    </script>
+  </body>
+</html>

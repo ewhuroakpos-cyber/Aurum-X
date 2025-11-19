@@ -1,0 +1,21 @@
+{
+  "price_usd": 3735.48819219038,
+  "fetched_at": "2025-11-19T14:34:18.287673",
+  "source": "nbp.pl",
+  "api_name": "NBP.pl",
+  "apis_tried": [
+    "NBP.pl",
+    "ExchangeRate.host",
+    "CoinGecko",
+    "Metals.live"
+  ],
+  "raw_response": {
+    "data_date": "2025-11-19",
+    "pln_per_gram": 474.39,
+    "grams_per_troy_oz": 31.1034768,
+    "pln_per_usd_rate": 3.95,
+    "calculation": "(PLN/gram) * (31.1034768 grams/oz) / (3.95 PLN/USD) = USD/oz"
+  },
+  "sanity_checked": true,
+  "using_fallback": false
+}

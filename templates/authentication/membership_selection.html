@@ -1,0 +1,226 @@
+{% extends 'authentication/base.html' %}
+
+{% block content %}
+<div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <div class="w-16 h-16 rounded-lg bg-amber-400 flex items-center justify-center font-bold text-black text-2xl mx-auto mb-4">
+                Au
+            </div>
+            <h1 class="text-3xl font-bold">Select Your Membership Tier</h1>
+            <p class="text-gray-400 mt-2">Choose the level of access that suits your investment needs</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="space-y-2 mb-8">
+                {% for message in messages %}
+                    <div class="p-4 rounded-lg {% if message.tags == 'error' %}bg-red-500/10 border border-red-500/20 text-red-400{% else %}bg-green-500/10 border border-green-500/20 text-green-400{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Membership Selection Form -->
+        <form method="post" class="space-y-8">
+            {% csrf_token %}
+            
+            <!-- Membership Tiers -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Standard Tier -->
+                <div class="relative">
+                    <input type="radio" id="id_membership_tier_0" name="membership_tier" value="standard" class="peer sr-only" checked>
+                    <label for="id_membership_tier_0" class="block p-6 rounded-2xl border border-gray-800 bg-black/30 cursor-pointer hover:border-gray-700 transition-colors peer-checked:border-amber-400 peer-checked:bg-amber-400/10">
+                        <div class="text-center mb-4">
+                            <h3 class="text-xl font-bold">Aurum Standard</h3>
+                            <div class="text-3xl font-bold text-amber-400 mt-2">$0</div>
+                            <div class="text-sm text-gray-400">Setup fee</div>
+                        </div>
+                        
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-green-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Global gold access with instant liquidity
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-green-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Fractional purchases as low as 1 gram
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-green-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Standard insured custody
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-green-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Annual independent audits
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-green-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Priority support within 24 hours
+                            </li>
+                        </ul>
+                    </label>
+                </div>
+
+                <!-- Elite Tier -->
+                <div class="relative">
+                    <input type="radio" id="id_membership_tier_1" name="membership_tier" value="elite" class="peer sr-only">
+                    <label for="id_membership_tier_1" class="block p-6 rounded-2xl border border-gray-800 bg-black/30 cursor-pointer hover:border-gray-700 transition-colors peer-checked:border-amber-400 peer-checked:bg-amber-400/10 relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                            <span class="px-3 py-1 bg-amber-400 text-black rounded-full text-xs font-semibold">Popular</span>
+                        </div>
+                        
+                        <div class="text-center mb-4">
+                            <h3 class="text-xl font-bold">Aurum Elite</h3>
+                            <div class="text-3xl font-bold text-amber-400 mt-2">$5,000</div>
+                            <div class="text-sm text-gray-400">Annual membership</div>
+                        </div>
+                        
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-amber-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Dedicated personal broker
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-amber-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Live vault telemetry & real-time security feed
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-amber-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Exclusive access to AurumX private clubs & VIP events
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-amber-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Concierge service for wealth planning & bespoke allocations
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-amber-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Quarterly private audits & legal compliance team
+                            </li>
+                        </ul>
+                    </label>
+                </div>
+
+                <!-- Sovereign Tier -->
+                <div class="relative">
+                    <input type="radio" id="id_membership_tier_2" name="membership_tier" value="sovereign" class="peer sr-only">
+                    <label for="id_membership_tier_2" class="block p-6 rounded-2xl border border-gray-800 bg-black/30 cursor-pointer hover:border-gray-700 transition-colors peer-checked:border-amber-400 peer-checked:bg-amber-400/10">
+                        <div class="text-center mb-4">
+                            <h3 class="text-xl font-bold">Aurum Sovereign</h3>
+                            <div class="text-3xl font-bold text-amber-400 mt-2">Custom</div>
+                            <div class="text-sm text-gray-400">Pricing</div>
+                        </div>
+                        
+                        <ul class="space-y-3 text-sm">
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-purple-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Family office integration with direct advisory
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-purple-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Legacy planning and intergenerational wealth transfer
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-purple-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Board-level voting rights on strategic AurumX initiatives
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-purple-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                Access to multi-country private vaults & diplomatic-level custody
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-4 h-4 text-purple-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                </svg>
+                                White-glove concierge & bespoke security team
+                            </li>
+                        </ul>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Additional Information -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="{{ form.investment_amount.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Initial Investment Amount (USD)
+                    </label>
+                    {{ form.investment_amount }}
+                    {% if form.investment_amount.errors %}
+                        <div class="form-error">{{ form.investment_amount.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.referral_code.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-2">
+                        Referral Code (Optional)
+                    </label>
+                    {{ form.referral_code }}
+                    {% if form.referral_code.errors %}
+                        <div class="form-error">{{ form.referral_code.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center">
+                <button type="submit" class="bg-amber-400 text-black px-8 py-3 rounded-lg font-semibold hover:bg-amber-300 transition-colors">
+                    Continue to Verification
+                </button>
+            </div>
+        </form>
+
+        <!-- Help Text -->
+        <div class="mt-8 p-4 bg-gray-900/50 rounded-lg border border-gray-800">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-gray-300">Need Help Choosing?</h3>
+                    <p class="text-xs text-gray-400 mt-1">
+                        Our team can help you select the right membership tier based on your investment goals and portfolio size. 
+                        <a href="{% url 'website:contact' %}" class="text-amber-400 hover:text-amber-300">Contact our advisors</a> for personalized guidance.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

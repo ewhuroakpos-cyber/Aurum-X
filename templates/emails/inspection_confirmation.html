@@ -1,0 +1,17 @@
+<html>
+<head>
+  <meta charset="utf-8" />
+</head>
+<body>
+  <p>Hi {{ investor_name }},</p>
+  <p>Thanks — we've received your inspection request for the vault "<strong>{{ vault_name }}</strong>".</p>
+  {% if preferred_date %}
+  <p>Your preferred date: {{ preferred_date }}</p>
+  {% endif %}
+  {% if notes %}
+  <p>Your notes: {{ notes }}</p>
+  {% endif %}
+  <p>Our team will review this request and contact you at this email address with next steps.</p>
+  <p>— AurumX Team</p>
+</body>
+</html>

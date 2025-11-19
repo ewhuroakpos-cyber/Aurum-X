@@ -1,0 +1,238 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}User Management - AurumX Admin{% endblock %}
+
+{% block content %}
+<!-- User Management Page -->
+<div id="users" class="page-content" style="display: none;">
+    <header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold" data-i18n="users.title">User Management</h1>
+            <p class="text-gray-400" data-i18n="users.subtitle">Manage all users and their permissions</p>
+        </div>
+        <div class="flex space-x-3">
+            <button class="bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 px-4 rounded-lg transition-colors">
+                <i class="fas fa-user-plus mr-2"></i> <span data-i18n="users.addNew">Add New User</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="p-6">
+        <!-- User Tabs -->
+        <div class="flex space-x-1 mb-6 bg-gray-800 p-1 rounded-lg">
+            <button class="px-4 py-2 rounded-md bg-amber-500 text-black font-medium" data-i18n="users.tab.all">All</button>
+            <button class="px-4 py-2 rounded-md text-gray-400 hover:text-white" data-i18n="users.tab.verified">Verified</button>
+            <button class="px-4 py-2 rounded-md text-gray-400 hover:text-white" data-i18n="users.tab.pending">Pending</button>
+            <button class="px-4 py-2 rounded-md text-gray-400 hover:text-white" data-i18n="users.tab.suspended">Suspended</button>
+        </div>
+
+        <!-- Search and Filters -->
+        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6 space-y-4 md:space-y-0">
+            <div class="flex space-x-4">
+                <div class="relative">
+                    <input type="text" placeholder="Search users..." class="bg-gray-700 text-white px-4 py-2 rounded-lg w-full md:w-64" data-i18n="users.search">
+                    <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
+                </div>
+                <select class="bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    <option data-i18n="users.filter.status.all">All Status</option>
+                    <option data-i18n="users.filter.status.verified">Verified</option>
+                    <option data-i18n="users.filter.status.pending">Pending</option>
+                    <option data-i18n="users.filter.status.suspended">Suspended</option>
+                </select>
+                <select class="bg-gray-700 text-white px-4 py-2 rounded-lg">
+                    <option data-i18n="users.filter.role.all">All Roles</option>
+                    <option data-i18n="users.filter.role.admin">Admin</option>
+                    <option data-i18n="users.filter.role.investor">Investor</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Users Table -->
+        <div class="bg-gray-800 rounded-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+                                <input type="checkbox" class="rounded">
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-i18n="users.th.user">User</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-i18n="users.th.status">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-i18n="users.th.holdings">Gold Holdings</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-i18n="users.th.memberSince">Member Since</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider" data-i18n="users.th.actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-amber-500 flex items-center justify-center">
+                                        <span class="text-black font-bold">JS</span>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-white">John Smith</div>
+                                        <div class="text-sm text-gray-400">john@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-400">
+                                    Verified
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                                125.5 oz
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                                Jan 15, 2024
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" data-i18n="users.view">View</button>
+                                    <button class="text-green-400 hover:text-green-300" data-i18n="users.verify">Verify</button>
+                                    <button class="text-red-400 hover:text-red-300" data-i18n="users.suspend">Suspend</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center">
+                                        <span class="text-white font-bold">SJ</span>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-white">Sarah Johnson</div>
+                                        <div class="text-sm text-gray-400">sarah@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 rounded-full text-xs bg-yellow-500/20 text-yellow-400">
+                                    Pending
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                                0 oz
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                                Jan 20, 2024
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" data-i18n="users.view">View</button>
+                                    <button class="text-green-400 hover:text-green-300" data-i18n="users.verify">Verify</button>
+                                    <button class="text-red-400 hover:text-red-300" data-i18n="users.suspend">Suspend</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center">
+                                        <span class="text-white font-bold">MB</span>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-white">Mike Brown</div>
+                                        <div class="text-sm text-gray-400">mike@example.com</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 py-1 rounded-full text-xs bg-red-500/20 text-red-400">
+                                    Suspended
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                                89.2 oz
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                                Dec 10, 2023
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" data-i18n="users.view">View</button>
+                                    <button class="text-green-400 hover:text-green-300" data-i18n="users.unsuspend">Unsuspend</button>
+                                    <button class="text-red-400 hover:text-red-300" data-i18n="users.delete">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center justify-between mt-6">
+            <div class="text-sm text-gray-400" data-i18n="users.summary">
+                Showing 1-10 of 24 users
+            </div>
+            <div class="flex space-x-2">
+                <button class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600">Previous</button>
+                <button class="px-3 py-1 bg-amber-500 text-black rounded">1</button>
+                <button class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600">2</button>
+                <button class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600">3</button>
+                <button class="px-3 py-1 bg-gray-700 text-white rounded hover:bg-gray-600">Next</button>
+            </div>
+        </div>
+
+        <!-- Bulk Actions -->
+        <div class="mt-6 p-4 bg-gray-800 rounded-lg">
+            <h3 class="text-lg font-bold mb-4" data-i18n="users.bulkActions">Bulk Actions</h3>
+            <div class="flex flex-wrap gap-2">
+                <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm" data-i18n="users.bulk.verify">Verify Selected</button>
+                <button class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg text-sm" data-i18n="users.bulk.suspend">Suspend Selected</button>
+                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm" data-i18n="users.bulk.resetPassword">Reset Password</button>
+                <button class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm" data-i18n="users.bulk.makeAdmin">Make Admin</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // User management functionality
+    const userTabs = document.querySelectorAll('[data-tab]');
+    const userRows = document.querySelectorAll('tbody tr');
+    
+    // Tab switching
+    userTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            userTabs.forEach(t => {
+                t.classList.remove('bg-amber-500', 'text-black');
+                t.classList.add('text-gray-400');
+            });
+            this.classList.add('bg-amber-500', 'text-black');
+            this.classList.remove('text-gray-400');
+            
+            // Filter users based on tab
+            const tabType = this.getAttribute('data-tab');
+            filterUsers(tabType);
+        });
+    });
+    
+    function filterUsers(status) {
+        userRows.forEach(row => {
+            const statusCell = row.querySelector('span');
+            if (status === 'all' || statusCell.textContent.toLowerCase().includes(status)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
+

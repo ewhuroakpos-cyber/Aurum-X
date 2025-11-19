@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="{{ current_language|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ page_title|default:"AurumX – Tokenized Gold" }}{% endblock %}</title>
+    
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        /* Animation replacements for Framer Motion */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s forwards;
+        }
+        .fade-in {
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706;
+        }
+        /* Progress bar styles for vault utilization */
+        .progress-track {
+            background: #0f1724; /* Tailwind gray-900 */
+            border-radius: 9999px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg,#f59e0b,#f97316);
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.6s ease;
+        }
+
+        /* Container styling – matches your UI */
+        /* Hide the "Google Translate" text label */
+        
+        #google_translate_element {
+            margin: auto !important;
+        }
+        
+        .my-translator .goog-te-gadget span {
+            display: none !important;
+        }
+
+        /* Hide the Google logo + power text */
+        .goog-te-gadget img,
+        .goog-logo-link {
+            display: none !important;
+        }
+
+        /* Remove top blue Google bar */
+        .goog-te-banner-frame {
+            display: none !important;
+        }
+        body { top: 0 !important; }
+
+        /* Keep only the dropdown */
+        .goog-te-gadget {
+            font-size: 0 !important; /* hides extra text */
+        }
+
+        /* Style the dropdown itself */
+        .goog-te-combo {
+            font-size: 12px !important;
+            background: #1f2937 !important; /* gray-800 */
+            color: #e5e7eb !important;      /* gray-200 */
+            border: 1px solid #374151 !important; /* gray-700 */
+            border-radius: 0.5rem !important;
+            padding: 5px 8px !important;
+        }
+
+        .VIpgJd-ZVi9od-l4eHX-hSRGPd {
+            display: none !important;
+        }
+
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+    <script>
+    // LibreTranslate API integration for real-time translation
+    async function translateText(text, targetLang) {
+        const res = await fetch('https://libretranslate.de/translate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ q: text, source: 'en', target: targetLang, format: 'text' })
+        });
+        const data = await res.json();
+        return data.translatedText;
+    }
+
+    async function translatePage(targetLang) {
+        // Select all elements with .translatable class
+        const elements = document.querySelectorAll('.translatable');
+        for (const el of elements) {
+            const original = el.getAttribute('data-original') || el.textContent;
+            el.setAttribute('data-original', original);
+            el.textContent = await translateText(original, targetLang);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const localeSelect = document.getElementById('localeSelect');
+        if (localeSelect) {
+            localeSelect.addEventListener('change', function() {
+                const lang = this.value;
+                translatePage(lang);
+            });
+        }
+    });
+    </script>
+</head>
+<body class="bg-black text-white min-h-screen">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="{% url 'website:home' %}" class="flex items-center gap-3 hover:opacity-80 transition-opacity no-underline">
+                <div class="w-8 h-8 rounded-lg bg-amber-400 flex items-center justify-center font-bold text-black text-sm">
+                    Au
+                </div>
+                <div>
+                    <div class="font-bold text-lg text-white">AurumX</div>
+                    <div class="text-xs text-gray-400">
+                        Tokenized Gold. Institutional Grade.
+                    </div>
+                </div>
+            </a>
+
+            <!-- Navigation -->
+            <nav class="hidden md:flex gap-6 items-center text-sm text-gray-300">
+                <a class="hover:text-white" href="{% url 'website:about' %}">About</a>
+                <a class="hover:text-white" href="{% url 'website:platform' %}">Platform</a>
+                <a class="hover:text-white" href="{% url 'website:vaults' %}">Vaults</a>
+                <a class="hover:text-white" href="{% url 'website:technology' %}">Technology</a>
+                <a class="hover:text-white" href="{% url 'website:membership' %}">Membership</a>
+                <a class="hover:text-white" href="{% url 'website:contact' %}">Contact</a>
+            </nav>
+
+            <!-- Auth & Language -->
+            <div class="flex items-center gap-3">
+                <!-- Google Translate Widget -->
+                <div id="google_translate_element" class="px-4 mb-4"></div>
+
+                <script type="text/javascript">
+                    function googleTranslateElementInit() {
+                        new google.translate.TranslateElement(
+                            {pageLanguage: 'en'},
+                            'google_translate_element'
+                        );
+                    }
+                </script>
+
+                <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+                {% if request.user.is_authenticated and not request.user.is_staff %}
+                <a href="{% url 'dashboard:dashboard' %}">
+                    <button class="hidden sm:inline-block px-4 py-2 border border-gray-700 rounded-lg text-sm">
+                        Dashboard
+                    </button>
+                </a>
+                {% elif request.user.is_authenticated and request.user.is_staff %}
+                <a href="{% url 'admin_dashboard:dashboard' %}">
+                    <button class="hidden sm:inline-block px-4 py-2 border border-gray-700 rounded-lg text-sm">
+                        Admin Panel
+                    </button>
+                </a>
+                {% else %}
+                <a href="{% url 'authentication:signin' %}">
+                    <button class="hidden sm:inline-block px-4 py-2 border border-gray-700 rounded-lg text-sm">
+                        Sign in
+                    </button>
+                </a>
+                {% endif %}
+                <a href="{% url 'authentication:signup' %}">
+                    <button class="bg-amber-400 hover:shadow-2xl px-5 py-2 rounded-2xl text-black font-semibold">
+                        Invest Now
+                    </button>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-20">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Company Info -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-amber-400 flex items-center justify-center font-bold text-black text-sm">
+                            Au
+                        </div>
+                        <div class="font-bold text-lg">AurumX</div>
+                    </div>
+                    <p class="text-sm text-gray-400">
+                        Tokenized Gold · Institutional Grade
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="font-semibold mb-4">Quick Links</h3>
+                    <div class="space-y-2 text-sm text-gray-400">
+                        <a href="{% url 'website:about' %}" class="block hover:text-white">About</a>
+                        <a href="{% url 'website:platform' %}" class="block hover:text-white">Platform</a>
+                        <a href="{% url 'website:vaults' %}" class="block hover:text-white">Vaults</a>
+                        <a href="{% url 'website:technology' %}" class="block hover:text-white">Technology</a>
+                    </div>
+                </div>
+
+                <!-- Support -->
+                <div>
+                    <h3 class="font-semibold mb-4">Support</h3>
+                    <div class="space-y-2 text-sm text-gray-400">
+                        <a href="{% url 'website:contact' %}" class="block hover:text-white">Contact</a>
+                        <a href="#" class="block hover:text-white">Help Center</a>
+                        <a href="#" class="block hover:text-white">Documentation</a>
+                        <a href="#" class="block hover:text-white">API</a>
+                    </div>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h3 class="font-semibold mb-4">Legal</h3>
+                    <div class="space-y-2 text-sm text-gray-400">
+                        <a href="#" class="block hover:text-white">Terms</a>
+                        <a href="#" class="block hover:text-white">Privacy</a>
+                        <a href="#" class="block hover:text-white">Security</a>
+                        <a href="#" class="block hover:text-white">Compliance</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-sm text-gray-400">
+                <p>&copy; 2025 AurumX. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const localeSelect = document.getElementById('localeSelect');
+            if (localeSelect) {
+                localeSelect.addEventListener('change', function() {
+                    // Store language preference
+                    localStorage.setItem('locale', this.value);
+                    // Reload page with new language (in a real app, this would make an API call)
+                    window.location.reload();
+                });
+
+                // Set current language
+                const currentLocale = localStorage.getItem('locale') || 'en';
+                localeSelect.value = currentLocale;
+            }
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,120 @@
+/* Mobile Navigation */
+.mobile-menu {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+.mobile-menu.active {
+    transform: translateX(0);
+}
+
+/* Responsive Tables */
+@media (max-width: 768px) {
+    .responsive-table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .responsive-table td, 
+    .responsive-table th {
+        white-space: nowrap;
+    }
+}
+
+/* Responsive Grid Layouts */
+@media (max-width: 640px) {
+    .grid-cols-1-sm {
+        grid-template-columns: 1fr !important;
+    }
+    
+    .px-6-sm {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    
+    .text-sm-base {
+        font-size: 1rem !important;
+    }
+    
+    .gap-4-sm {
+        gap: 1rem !important;
+    }
+}
+
+/* Responsive Typography */
+@media (max-width: 768px) {
+    h1.responsive-text {
+        font-size: calc(1.5rem + 2vw) !important;
+    }
+    
+    h2.responsive-text {
+        font-size: calc(1.25rem + 1vw) !important;
+    }
+    
+    p.responsive-text {
+        font-size: calc(0.875rem + 0.5vw) !important;
+    }
+}
+
+/* Improved Mobile Padding & Spacing */
+@media (max-width: 640px) {
+    .container-sm {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    
+    .my-8-sm {
+        margin-top: 2rem !important;
+        margin-bottom: 2rem !important;
+    }
+    
+    .py-6-sm {
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
+    }
+}
+
+/* Better Card Layouts on Mobile */
+@media (max-width: 768px) {
+    .card-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .card {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+}
+
+/* Flexible Images */
+img.responsive-img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Improved Form Elements on Mobile */
+@media (max-width: 640px) {
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 0.75rem;
+        font-size: 1rem;
+    }
+    
+    button {
+        width: 100%;
+        padding: 0.75rem;
+        font-size: 1rem;
+    }
+}

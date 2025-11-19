@@ -1,0 +1,14 @@
+Vault Inspection Request
+
+Investor: {{ investor_name }}
+Investor email: {{ investor_email }}
+Contact email: {{ contact_email }}
+Vault: {{ vault_name }}
+{% if preferred_date %}Preferred date: {{ preferred_date }}
+{% endif %}
+
+Notes:
+{{ notes }}
+
+--
+This request was submitted from the AurumX dashboard.

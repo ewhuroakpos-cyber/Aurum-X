@@ -1,0 +1,136 @@
+{% extends 'website/base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="text-center mb-8">
+    <h1 class="text-4xl md:text-5xl font-bold mb-4 translatable">{% trans "Global Vault Network" %}</h1>
+        <p class="text-gray-400 max-w-3xl mx-auto mb-2 translatable">
+            {% trans "Choose where your bullion is physically stored. Each vault meets audited security and insurance requirements. We safeguard over $56M in vaulted gold assets worldwide. Security, diversification, and transparency guaranteed." %}
+        </p>
+    <p class="text-gray-500 max-w-3xl mx-auto mb-6 text-sm translatable">{% trans "Select a vault below to view details or allocate holdings. All partner vaults are independently audited and maintain market-leading insurance." %}</p>
+        <div class="flex flex-col md:flex-row items-center justify-center space-y-3 md:space-y-0 md:space-x-6">
+            <div class="p-4 bg-gray-900/40 rounded-lg text-center w-48">
+                <div class="text-sm text-gray-400 translatable">{% trans "Vaults" %}</div>
+                <div class="text-2xl font-semibold">{{ total_vaults }}</div>
+            </div>
+            <div class="p-4 bg-gray-900/40 rounded-lg text-center w-48">
+                <div class="text-sm text-gray-400 translatable">{% trans "Total Capacity (oz)" %}</div>
+                <div class="text-2xl font-semibold">{{ total_capacity }}</div>
+            </div>
+            <div class="p-4 bg-gray-900/40 rounded-lg text-center w-48">
+                <div class="text-sm text-gray-400 translatable">{% trans "Current Holdings" %}</div>
+                <div class="text-2xl font-semibold">{{ total_holdings }}</div>
+            </div>
+            <div class="p-4 bg-gray-900/40 rounded-lg text-center w-48">
+                <div class="text-sm text-gray-400 translatable">{% trans "Avg Utilization" %}</div>
+                <div class="text-2xl font-semibold">{{ avg_utilization|floatformat:1 }}%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="bg-gray-900/50 rounded-2xl p-6 lg:col-span-2">
+            <h2 class="text-xl font-semibold mb-3 translatable">{% trans "How our vault custody works" %}</h2>
+            <p class="text-gray-300 text-sm mb-3 translatable">
+                {% trans "AurumX uses segregated, insured custody with audited proof-of-reserves and strict chain-of-custody controls. Each investor's holdings are tokenized on-chain and backed 1:1 by physical gold kept in partner vaults. Third-party auditors perform regular reconciliations and publish attestations to ensure transparency." %}
+            </p>
+            <ul class="list-disc list-inside text-gray-400 text-sm space-y-2">
+                <li class="translatable">{% trans "Segregated storage: each client allocation is tracked separately." %}</li>
+                <li class="translatable">{% trans "Independent audits: regular third-party audits and vault attestations." %}</li>
+                <li class="translatable">{% trans "Insurance: market-leading policies covering custodial risk." %}</li>
+                <li class="translatable">{% trans "On-chain settlement: transfers and ownership records are enforced by smart contracts." %}</li>
+            </ul>
+            <p class="text-gray-500 text-sm mt-4">For enterprise or sovereign custody, contact our team for bespoke custody arrangements and enhanced audit reports.</p>
+        </div>
+        <div class="bg-gray-900/50 rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-3 translatable">{% trans "Security & Audits" %}</h3>
+            <p class="text-gray-300 text-sm mb-3 translatable">{% trans "All vaults are monitored 24/7 and undergo scheduled audits. You can request a vault inspection or contact a vault manager for details." %}</p>
+            <a href="{% url 'dashboard:request_inspection' %}" class="inline-block mt-3 px-4 py-2 bg-amber-300 text-black rounded-lg translatable">{% trans "Request Inspection" %}</a>
+        </div>
+    </div>
+
+    <!-- Featured vaults (explicit examples) -->
+    <div class="mt-6 mb-8">
+        <h2 class="text-2xl font-semibold mb-4">Featured Vaults</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gray-900/50 rounded-2xl p-4 text-center">
+                <h4 class="font-semibold">Zurich</h4>
+                <div class="text-sm text-gray-400">Switzerland • 100% insured</div>
+                <a href="{% url 'dashboard:request_inspection' %}?vault_name=Zurich" class="mt-4 inline-block px-4 py-2 bg-amber-300 text-black rounded-lg">Allocate</a>
+            </div>
+            <div class="bg-gray-900/50 rounded-2xl p-4 text-center">
+                <h4 class="font-semibold">New York</h4>
+                <div class="text-sm text-gray-400">USA • 100% insured</div>
+                <a href="{% url 'dashboard:request_inspection' %}?vault_name=New+York" class="mt-4 inline-block px-4 py-2 bg-amber-300 text-black rounded-lg">Allocate</a>
+            </div>
+            <div class="bg-gray-900/50 rounded-2xl p-4 text-center">
+                <h4 class="font-semibold">Singapore</h4>
+                <div class="text-sm text-gray-400">Singapore • 100% insured</div>
+                <a href="{% url 'dashboard:request_inspection' %}?vault_name=Singapore" class="mt-4 inline-block px-4 py-2 bg-amber-300 text-black rounded-lg">Allocate</a>
+            </div>
+        </div>
+        <p class="text-gray-500 text-sm mt-3">These are representative locations in our global network. Use the 'Allocate' button to start the allocation or inspection request process.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for vault in vaults %}
+        <div class="bg-gray-900/50 rounded-2xl p-6">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold">{{ vault.name }}</h3>
+                    <p class="text-sm text-gray-400">{{ vault.location }} — {{ vault.country }}</p>
+                </div>
+                <div class="text-sm text-gray-400">{{ vault.vault_type|capfirst }}</div>
+            </div>
+
+            <div class="mt-4">
+                <div class="text-xs text-gray-400 mb-1">Utilization</div>
+                {% with pct=vault.utilization_percentage|floatformat:0 %}
+                <div class="progress-track w-full rounded-full">
+                    <div class="progress-fill" data-pct="{{ pct }}"></div>
+                </div>
+                <div class="text-xs text-gray-400 mt-1">{{ pct }}% used — {{ vault.available_capacity }} oz available</div>
+                {% endwith %}
+            </div>
+
+            <div class="mt-4 text-sm text-gray-300 space-y-1">
+                <div>Capacity: <span class="font-medium">{{ vault.total_capacity }} oz</span></div>
+                <div>Holdings: <span class="font-medium">{{ vault.current_holdings }} oz</span></div>
+                <div>Monthly storage fee: <span class="font-medium">${{ vault.monthly_storage_fee_per_ounce }} / oz</span></div>
+                <div>Audit frequency: <span class="font-medium">{{ vault.audit_frequency|capfirst }}</span></div>
+                <div>Insurance: <span class="font-medium">{% if vault.insurance_covered %}Yes{% else %}No{% endif %}</span></div>
+                <div>Last audit: <span class="font-medium">{% if vault.last_audit %}{{ vault.last_audit|date:'M d, Y' }}{% else %}—{% endif %}</span></div>
+            </div>
+
+            <div class="mt-6 flex items-center justify-between">
+                <a href="{% url 'dashboard:request_inspection' %}?vault_id={{ vault.id }}" class="px-3 py-2 rounded-lg border border-gray-700 hover:bg-white/5 text-sm">Request Vault Inspection</a>
+                <a href="{% url 'dashboard:vault_details' vault.id %}" class="px-3 py-2 bg-gray-700 text-sm rounded-lg">Vault Details</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="bg-gray-900/50 rounded-2xl p-8 col-span-full text-center">
+            No active vaults found.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize progress fills from data attributes to avoid template-inlined CSS
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.progress-fill').forEach(el => {
+            const pct = el.dataset.pct || '0';
+            // clamp between 0 and 100
+            const num = Math.max(0, Math.min(100, Number(pct)));
+            el.style.width = num + '%';
+        });
+    });
+</script>
+{% endblock %}
+
+
+
+

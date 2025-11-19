@@ -1,0 +1,575 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Security Center - AurumX Admin{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-bold">Security Center</h1>
+        <p class="text-gray-400">Monitor threats, manage access controls, and ensure platform security</p>
+    </div>
+    <div class="flex items-center space-x-4">
+        <button id="runSecurityScanBtn" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors">
+            <span class="spinner hidden"><i class="fas fa-spinner fa-spin mr-2"></i></span>
+            <span class="label">Run Security Scan</span>
+        </button>
+        <a href="{% url 'admin_dashboard:settings' %}" class="px-4 py-2 bg-amber-500 text-black rounded-lg hover:bg-amber-600 transition-colors inline-flex items-center justify-center">
+            Settings
+        </a>
+    </div>
+</header>
+
+<!-- Security Overview -->
+<div class="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Threat Level</p>
+                <h3 class="text-3xl font-bold mt-2 text-green-400">Low</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                <i class="fas fa-shield-alt text-green-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Active Threats</p>
+                <h3 class="text-3xl font-bold mt-2">{{ high_risk_events|default:"0" }}</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
+                <i class="fas fa-exclamation-triangle text-red-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Blocked Attempts</p>
+                <h3 class="text-3xl font-bold mt-2">{{ total_events|default:"24" }}</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                <i class="fas fa-ban text-yellow-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Last Scan</p>
+                <h3 class="text-3xl font-bold mt-2 text-sm">2m ago</h3>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
+                <i class="fas fa-search text-blue-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Threat Monitoring and Access Control -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Threat Monitoring -->
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Threat Monitoring</h3>
+        <div class="space-y-4">
+            <div class="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full bg-green-400 mr-3"></div>
+                    <div>
+                        <p class="font-medium text-sm">Low Risk</p>
+                        <p class="text-xs text-gray-400">Normal activity detected</p>
+                    </div>
+                </div>
+                <span class="text-xs text-green-400">2m ago</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full bg-yellow-400 mr-3"></div>
+                    <div>
+                        <p class="font-medium text-sm">Medium Risk</p>
+                        <p class="text-xs text-gray-400">Unusual activity detected</p>
+                    </div>
+                </div>
+                <span class="text-xs text-yellow-400">15m ago</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-3 h-3 rounded-full bg-red-400 mr-3"></div>
+                    <div>
+                        <p class="font-medium text-sm">High Risk</p>
+                        <p class="text-xs text-gray-400">Suspicious login attempt</p>
+                    </div>
+                </div>
+                <span class="text-xs text-red-400">1h ago</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Access Control -->
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Access Control</h3>
+        <div class="space-y-4">
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center mr-3">
+                        <i class="fas fa-users text-blue-400 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-sm">Admin Users</p>
+                        <p class="text-xs text-gray-400">5 active administrators</p>
+                    </div>
+                </div>
+                <span class="text-sm text-green-400">Secure</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center mr-3">
+                        <i class="fas fa-key text-purple-400 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-sm">API Keys</p>
+                        <p class="text-xs text-gray-400">12 active API keys</p>
+                    </div>
+                </div>
+                <span class="text-sm text-green-400">Valid</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center mr-3">
+                        <i class="fas fa-shield-alt text-green-400 text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="font-medium text-sm">2FA Enabled</p>
+                        <p class="text-xs text-gray-400">All admin accounts</p>
+                    </div>
+                </div>
+                <span class="text-sm text-green-400">100%</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Security Settings and Quick Actions -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Security Settings -->
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Security Settings</h3>
+        <div class="space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="font-medium text-sm">Auto-block Suspicious IPs</p>
+                    <p class="text-xs text-gray-400">Automatically block IPs with suspicious activity</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                </label>
+            </div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="font-medium text-sm">Email Security Alerts</p>
+                    <p class="text-xs text-gray-400">Send email notifications for security events</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" checked class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                </label>
+            </div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="font-medium text-sm">Session Monitoring</p>
+                    <p class="text-xs text-gray-400">Monitor active user sessions</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                </label>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Quick Actions</h3>
+        <div class="space-y-3">
+            <button onclick="emergencyLockdown()" class="w-full p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg hover:bg-red-500/20 transition-colors">
+                <span class="spinner hidden"><i class="fas fa-spinner fa-spin mr-2"></i></span>
+                <span class="content">
+                    <i class="fas fa-lock mr-2"></i>
+                    Emergency Lockdown
+                </span>
+            </button>
+            <button onclick="forceLogout()" class="w-full p-3 bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 rounded-lg hover:bg-yellow-500/20 transition-colors">
+                <span class="spinner hidden"><i class="fas fa-spinner fa-spin mr-2"></i></span>
+                <span class="content">
+                    <i class="fas fa-sign-out-alt mr-2"></i>
+                    Force Logout All Users
+                </span>
+            </button>
+            <a href="{% url 'admin_dashboard:settings' %}?tab=security" class="block w-full p-3 bg-blue-500/10 border border-blue-500/20 text-blue-400 rounded-lg hover:bg-blue-500/20 transition-colors text-center">
+                <i class="fas fa-sliders-h mr-2"></i>
+                Security Settings
+            </a>
+            <a href="{% url 'admin_dashboard:analytics' %}?category=security" class="block w-full p-3 bg-purple-500/10 border border-purple-500/20 text-purple-400 rounded-lg hover:bg-purple-500/20 transition-colors text-center">
+                <i class="fas fa-chart-line mr-2"></i>
+                Security Analytics
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Security Logs -->
+<div class="p-6">
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold">Security Logs</h3>
+            <div class="flex items-center space-x-4">
+                <select class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg px-3 py-2">
+                    <option>All Events</option>
+                    <option>Login Events</option>
+                    <option>Failed Attempts</option>
+                    <option>Blocked Events</option>
+                    <option>Admin Actions</option>
+                </select>
+                <button class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600">
+                    <i class="fas fa-download mr-2"></i>Export
+                </button>
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-gray-700">
+                        <th class="text-left py-3 px-4 text-gray-400">Timestamp</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Event</th>
+                        <th class="text-left py-3 px-4 text-gray-400">User</th>
+                        <th class="text-left py-3 px-4 text-gray-400">IP Address</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Status</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Risk Level</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in security_events %}
+                    <tr class="border-b border-gray-800 hover:bg-gray-800/50">
+                        <td class="py-3 px-4 text-gray-400">
+                            {{ event.created_at|date:"M d, Y H:i:s" }}
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center">
+                                <div class="w-8 h-8 rounded-full {% if event.risk_level == 'low' %}bg-green-500/20{% elif event.risk_level == 'medium' %}bg-yellow-500/20{% else %}bg-red-500/20{% endif %} flex items-center justify-center mr-3">
+                                    <i class="fas {% if event.event_type == 'login_attempt' %}fa-sign-in-alt{% elif event.event_type == 'failed_login' %}fa-times{% elif event.event_type == 'suspicious_activity' %}fa-exclamation-triangle{% else %}fa-shield-alt{% endif %} text-xs"></i>
+                                </div>
+                                <span class="text-sm">{{ event.get_event_type_display }}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <p class="text-sm">{{ event.user.username|default:"Unknown" }}</p>
+                        </td>
+                        <td class="py-3 px-4 text-gray-400">
+                            {{ event.ip_address|default:"N/A" }}
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if event.resolved %}
+                                <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Resolved</span>
+                            {% else %}
+                                <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if event.risk_level == 'low' %}
+                                <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Low</span>
+                            {% elif event.risk_level == 'medium' %}
+                                <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">Medium</span>
+                            {% else %}
+                                <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded-full text-xs">High</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center space-x-2">
+                                <button class="text-blue-400 hover:text-blue-300 view-event-btn" data-event-id="{{ event.id }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if not event.resolved %}
+                                <button class="text-green-400 hover:text-green-300 resolve-event-btn" data-event-id="{{ event.id }}">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                {% endif %}
+                                <button class="text-red-400 hover:text-red-300 block-ip-btn" data-ip="{{ event.ip_address }}">
+                                    <i class="fas fa-ban"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-8 px-4 text-center text-gray-400">
+                            No security events found. The system is secure!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    async function runSecurityScan() {
+        const button = document.getElementById('runSecurityScanBtn');
+        if (button) {
+            const spinner = button.querySelector('.spinner');
+            const label = button.querySelector('.label');
+            spinner?.classList.remove('hidden');
+            if (label) label.textContent = 'Scanning...';
+            button.disabled = true;
+        }
+
+        try {
+            const response = await fetch('{% url "admin_dashboard:run_security_scan" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const data = await response.json();
+            if (data.status === 'success') {
+                // Update threat level indicators
+                updateThreatLevel(data.threat_level);
+                // Show scan results in the UI
+                showScanResults(data.findings);
+            } else {
+                alert('Security scan failed: ' + data.error);
+            }
+        } catch (error) {
+            alert('Failed to run security scan: ' + error.message);
+        } finally {
+            if (button) {
+                const spinner = button.querySelector('.spinner');
+                const label = button.querySelector('.label');
+                spinner?.classList.add('hidden');
+                if (label) label.textContent = 'Run Security Scan';
+                button.disabled = false;
+            }
+        }
+    }
+
+    function viewEvent(eventId) {
+        window.location.href = `/admin-dashboard/security/event/${eventId}/`;
+    
+        fetch(`/api/security/event/${eventId}/`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('event-details').innerHTML = `
+                    <p><strong>Event Type:</strong> ${data.event_type}</p>
+                    <p><strong>Risk Level:</strong> ${data.risk_level}</p>
+                    <p><strong>Created:</strong> ${new Date(data.created_at).toLocaleString()}</p>
+                    <p><strong>IP Address:</strong> ${data.ip_address}</p>
+                    <p><strong>User:</strong> ${data.user || 'N/A'}</p>
+                    <p><strong>Details:</strong></p>
+                    <pre class="bg-gray-900 p-4 rounded mt-2 overflow-auto">${JSON.stringify(data.details, null, 2)}</pre>
+                `;
+            })
+            .catch(error => {
+                document.getElementById('event-details').innerHTML = `
+                    <div class="text-red-400">Failed to load event details: ${error.message}</div>
+                `;
+            });
+    }
+    
+    async function resolveEvent(eventId) {
+        if (!confirm('Are you sure you want to resolve this security event?')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch(`{% url "admin_dashboard:resolve_security_event" event_id=0 %}`.replace('0', eventId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    notes: 'Resolved via security center'
+                })
+            });
+            
+            const data = await response.json();
+            if (data.status === 'success') {
+                // Refresh the page to update the event list
+                window.location.reload();
+            } else {
+                alert('Failed to resolve event: ' + data.error);
+            }
+        } catch (error) {
+            alert('Failed to resolve event: ' + error.message);
+        }
+    }
+    
+    async function blockIP(ipAddress) {
+        if (!confirm(`Are you sure you want to block IP address ${ipAddress}?`)) {
+            return;
+        }
+        
+        try {
+            const response = await fetch('{% url "admin_dashboard:block_ip" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    ip_address: ipAddress,
+                    reason: 'Blocked via security center'
+                })
+            });
+            
+            const data = await response.json();
+            if (data.status === 'success') {
+                alert(`IP address ${ipAddress} has been blocked.`);
+                window.location.reload();
+            } else {
+                alert('Failed to block IP: ' + data.error);
+            }
+        } catch (error) {
+            alert('Failed to block IP: ' + error.message);
+        }
+    }
+    
+    async function emergencyLockdown() {
+        if (!confirm('WARNING: Are you absolutely sure you want to initiate emergency lockdown?\n\nThis will:\n- Lock out all non-admin users\n- Suspend all active sessions\n- Restrict access to critical functions\n\nProceed with emergency lockdown?')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch('{% url "admin_dashboard:emergency_lockdown" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    reason: 'Manual emergency lockdown triggered'
+                })
+            });
+            
+            const data = await response.json();
+            if (data.status === 'success') {
+                alert('Emergency lockdown activated successfully.');
+                window.location.reload();
+            } else {
+                alert('Failed to activate lockdown: ' + data.error);
+            }
+        } catch (error) {
+            alert('Failed to activate lockdown: ' + error.message);
+        }
+    }
+    
+    async function forceLogout() {
+        if (!confirm('Are you sure you want to force logout all non-admin users?')) {
+            return;
+        }
+        
+        try {
+            const response = await fetch('{% url "admin_dashboard:force_logout" %}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const data = await response.json();
+            if (data.status === 'success') {
+                alert(`Successfully logged out ${data.sessions_terminated} users.`);
+                window.location.reload();
+            } else {
+                alert('Failed to force logout: ' + data.error);
+            }
+        } catch (error) {
+            alert('Failed to force logout: ' + error.message);
+        }
+    }
+    
+    function updateThreatLevel(level) {
+        const threatCard = document.querySelector('.stat-card:first-child');
+        const levelText = threatCard.querySelector('h3');
+        const icon = threatCard.querySelector('i');
+        
+        // Remove existing color classes
+        levelText.className = 'text-3xl font-bold mt-2';
+        icon.parentElement.className = 'w-12 h-12 rounded-full flex items-center justify-center';
+        
+        // Apply new colors based on threat level
+        switch (level.toLowerCase()) {
+            case 'critical':
+                levelText.classList.add('text-red-400');
+                icon.parentElement.classList.add('bg-red-500/20');
+                icon.className = 'fas fa-exclamation-triangle text-red-400 text-xl';
+                break;
+            case 'high':
+                levelText.classList.add('text-orange-400');
+                icon.parentElement.classList.add('bg-orange-500/20');
+                icon.className = 'fas fa-exclamation-circle text-orange-400 text-xl';
+                break;
+            case 'medium':
+                levelText.classList.add('text-yellow-400');
+                icon.parentElement.classList.add('bg-yellow-500/20');
+                icon.className = 'fas fa-exclamation text-yellow-400 text-xl';
+                break;
+            default:
+                levelText.classList.add('text-green-400');
+                icon.parentElement.classList.add('bg-green-500/20');
+                icon.className = 'fas fa-shield-alt text-green-400 text-xl';
+        }
+        
+        // Update text
+        levelText.textContent = level.charAt(0).toUpperCase() + level.slice(1);
+    }
+    
+    function showScanResults(findings) {
+        window.location.href = '/admin-dashboard/security/scan-results?' + new URLSearchParams({
+            findings: JSON.stringify(findings)
+        });
+    }
+
+    // Delegate clicks for buttons that used to inline-call template functions
+    document.addEventListener('click', function(e) {
+        const viewBtn = e.target.closest('.view-event-btn');
+        if (viewBtn) {
+            e.preventDefault();
+            viewEvent(viewBtn.dataset.eventId);
+            return;
+        }
+        const resolveBtn = e.target.closest('.resolve-event-btn');
+        if (resolveBtn) {
+            e.preventDefault();
+            resolveEvent(resolveBtn.dataset.eventId);
+            return;
+        }
+        const blockBtn = e.target.closest('.block-ip-btn');
+        if (blockBtn) {
+            e.preventDefault();
+            blockIP(blockBtn.dataset.ip);
+            return;
+        }
+    });
+</script>
+{% endblock %}
+
+
+
+

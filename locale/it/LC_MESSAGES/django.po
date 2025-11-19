@@ -1,0 +1,133 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AurumX\n"
+"POT-Creation-Date: 2025-10-28 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: it\n"
+
+#. data-i18n: app.title
+msgid "AurumX Investor Dashboard"
+msgstr ""
+
+#. data-i18n: sidebar.dashboard
+msgid "Investor Dashboard"
+msgstr ""
+
+#. data-i18n: nav.overview
+msgid "Overview"
+msgstr ""
+
+#. data-i18n: nav.holdings
+msgid "Holdings"
+msgstr ""
+
+#. data-i18n: nav.vaults
+msgid "Vaults"
+msgstr ""
+
+#. data-i18n: nav.audits
+msgid "Audits"
+msgstr ""
+
+#. data-i18n: nav.credit
+msgid "Credit Line"
+msgstr ""
+
+#. data-i18n: nav.research
+msgid "Research"
+msgstr ""
+
+#. data-i18n: nav.settings
+msgid "Settings"
+msgstr ""
+
+#. data-i18n: sidebar.collapse
+msgid "Collapse"
+msgstr ""
+
+#. data-i18n: sidebar.premium
+msgid "Premium • Aurum Elite"
+msgstr ""
+
+#. data-i18n: overview.welcome
+msgid "Welcome back, {{ investor.name|default:\"Investor\" }}"
+msgstr ""
+
+#. data-i18n: overview.subtitle
+msgid "Your institutional-grade portfolio at a glance"
+msgstr ""
+
+#. data-i18n: overview.notifications
+msgid "Notifications"
+msgstr ""
+
+#. data-i18n: overview.portfolioValue
+msgid "Portfolio Value"
+msgstr ""
+
+#. data-i18n: overview.goldPrice
+msgid "Gold Price (24h)"
+msgstr ""
+
+#. data-i18n: overview.marketDepth
+msgid "Market depth • Liquidity pools"
+msgstr ""
+
+#. data-i18n: overview.holdingsAllocation
+msgid "Holdings Allocation"
+msgstr ""
+
+#. data-i18n: overview.byVaultCustody
+msgid "By Vault & Custody"
+msgstr ""
+
+#. data-i18n: overview.liveProof
+msgid "Live proof-of-reserve • Auditable"
+msgstr ""
+
+#. data-i18n: overview.trade
+msgid "Trade"
+msgstr ""
+
+#. data-i18n: overview.switzerlandVault
+msgid "Switzerland Vault"
+msgstr ""
+
+#. data-i18n: overview.singaporeVault
+msgid "Singapore Vault"
+msgstr ""
+
+#. data-i18n: overview.dubaiVault
+msgid "Dubai Vault"
+msgstr ""
+
+#. data-i18n: overview.newYorkVault
+msgid "New York Vault"
+msgstr ""
+
+#. data-i18n: overview.recentActivity
+msgid "Recent Activity"
+msgstr ""
+
+#. data-i18n: overview.viewAll
+msgid "View all"
+msgstr ""
+
+#. data-i18n: overview.buyGold
+msgid "Buy Gold"
+msgstr ""
+
+#. data-i18n: overview.sellGold
+msgid "Sell Gold"
+msgstr ""
+
+#. data-i18n: overview.transfer
+msgid "Transfer"
+msgstr ""
+
+#. data-i18n: overview.audit
+msgid "Audit"
+msgstr ""
+

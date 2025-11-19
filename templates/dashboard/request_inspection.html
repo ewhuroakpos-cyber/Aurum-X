@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Request Vault Inspection - AurumX{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto">
+    <div class="mb-6">
+        <h1 class="text-2xl font-extrabold">Request Vault Inspection</h1>
+        <div class="text-xs text-gray-400 mt-1">Fill out this form to request a physical inspection of holdings in a vault.</div>
+    </div>
+
+    <div class="bg-black/30 border border-gray-800 rounded-lg p-6">
+        <form method="post" action="{% url 'dashboard:request_inspection' %}">
+            {% csrf_token %}
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-gray-400">Select Vault</label>
+                    <select name="vault_id" class="w-full mt-1 bg-gray-900 border border-gray-700 rounded p-2 text-sm">
+                        {% for v in vaults %}
+                        <option value="{{ v.id }}" {% if selected_vault_id and v.id == selected_vault_id %}selected{% endif %}>{{ v.name }} — {{ v.location }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400">Contact Email</label>
+                    <input type="email" name="contact_email" value="{{ contact_email }}" class="w-full mt-1 bg-gray-900 border border-gray-700 rounded p-2 text-sm" placeholder="Your best contact email" />
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400">Preferred Date</label>
+                    <input type="date" name="preferred_date" class="w-full mt-1 bg-gray-900 border border-gray-700 rounded p-2 text-sm" />
+                </div>
+
+                <div>
+                    <label class="text-xs text-gray-400">Notes</label>
+                    <textarea name="notes" rows="6" class="w-full mt-1 bg-gray-900 border border-gray-700 rounded p-2 text-sm" placeholder="Any details that will help the inspection team..."></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <a href="{% url 'dashboard:vaults' %}" class="px-4 py-2 rounded border border-gray-700 text-sm">Cancel</a>
+                    <button type="submit" class="px-4 py-2 rounded bg-amber-300 text-black font-semibold text-sm">Send Request</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Transfer Holdings - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<!-- Transfer Section -->
+<section id="transfer-section" class="dashboard-section">
+    <form id="transferForm" method="post" action="{% url 'dashboard:transfer_holdings' %}">
+        {% csrf_token %}
+        <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-extrabold">Transfer Holdings</h1>
+                <div class="text-xs text-gray-400 mt-1">Move gold between vaults</div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button type="submit" class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Confirm Transfer</button>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+            <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-500/10 border border-green-500/20{% else %}bg-red-500/10 border border-red-500/20{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Source Vault -->
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Source Vault</div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Select Source Vault</label>
+                        <select name="source_vault" required class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            {% for allocation in allocations %}
+                            <option value="{{ allocation.vault.id }}">{{ allocation.vault.name }} ({{ allocation.amount }} oz)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Amount to Transfer (oz)</label>
+                        <input type="number" name="amount" required step="0.00000001" min="0.00000001" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Destination Vault -->
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Destination Vault</div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Select Destination Vault</label>
+                        <select name="destination_vault" required class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            {% for vault in vaults %}
+                            <option value="{{ vault.id }}">{{ vault.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="text-xs text-gray-400">
+                        <p>Storage fees may vary between vaults.</p>
+                        <p>Transfers typically complete within 1-2 business days.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}

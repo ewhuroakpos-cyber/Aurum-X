@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Credit Line - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<!-- Credit Line Section -->
+<section id="credit-section" class="dashboard-section">
+    <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold">Credit Line</h1>
+            <div class="text-xs text-gray-400 mt-1">Access liquidity against your gold holdings</div>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="{% url 'dashboard:credit_history' %}"><button class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">View History</button></a>
+            <a href="{% url 'dashboard:credit_apply' %}"><button class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Apply Now</button></a>
+        </div>
+    </div>
+
+    <!-- Credit Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-green-400/20 flex items-center justify-center text-lg">💳</div>
+                <div>
+                    <div class="text-xs text-gray-400">Available Credit</div>
+                    <div class="text-lg font-semibold text-green-400">${% if active_facility %}{{ active_facility.available_credit|floatformat:2 }}{% else %}0{% endif %}</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-400/20 flex items-center justify-center text-lg">📊</div>
+                <div>
+                    <div class="text-xs text-gray-400">Used Credit</div>
+                    <div class="text-lg font-semibold">${% if credit %}{{ credit.used_amount_usd|floatformat:0 }}{% else %}0{% endif %}</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-400/20 flex items-center justify-center text-lg">📈</div>
+                <div>
+                    <div class="text-xs text-gray-400">Interest Rate</div>
+                    <div class="text-lg font-semibold">{% if credit %}{{ credit.interest_rate_apr|default_if_none:"0.000" }}% APR{% else %}—{% endif %}</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-purple-400/20 flex items-center justify-center text-lg">🛡️</div>
+                <div>
+                    <div class="text-xs text-gray-400">Collateral Ratio</div>
+                    <div class="text-lg font-semibold">{% if credit %}{{ credit.ltv_ratio|default_if_none:"0.00" }}% LTV{% else %}—{% endif %}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Credit Dashboard -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <!-- Credit Overview -->
+        <div class="lg:col-span-2 p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-sm text-gray-300">Credit Overview</div>
+                    <div class="text-lg font-semibold">Current Facility</div>
+                </div>
+                <div class="text-xs text-green-400 bg-green-400/10 px-2 py-1 rounded">Active</div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="font-semibold">Gold-Backed Credit Line</div>
+                        <div class="text-sm text-gray-400">{% if credit and credit.created_at %}Est. {{ credit.created_at|date:"M Y" }}{% else %}&nbsp;{% endif %}</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <div class="text-xs text-gray-400">Total Limit</div>
+                            <div class="font-semibold">${% if credit %}{{ credit.total_limit_usd|floatformat:0 }}{% else %}0{% endif %}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">Collateral Value</div>
+                            <div class="font-semibold">${% if portfolio %}{{ portfolio.total_value_usd|floatformat:0 }}{% else %}0{% endif %}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">Utilization</div>
+                            <div class="font-semibold">{% if utilization_pct is not None %}{{ utilization_pct|floatformat:0 }}%{% else %}—{% endif %}</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-400">Next Payment</div>
+                            <div class="font-semibold">{% if credit and credit.next_payment_date %}{{ credit.next_payment_date|date:"M d, Y" }}{% else %}—{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button class="flex-1 px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">View Details</button>
+                    <button class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Draw Funds</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="text-sm text-gray-300 mb-3">Quick Actions</div>
+            <div class="space-y-3">
+                <form action="{% url 'dashboard:credit_draw' %}" method="POST" class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover space-y-4">
+                    {% csrf_token %}
+                    <div class="text-sm text-gray-300 font-semibold">Draw Funds</div>
+
+                    <div class="flex flex-col md:flex-row gap-3 items-center">
+                        <input 
+                            type="number" 
+                            name="amount" 
+                            placeholder="Enter amount" 
+                            class="flex-1 px-4 py-2 rounded-lg border border-gray-700 bg-black/10 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-300 transition-colors"
+                            min="0"
+                            step="0.01"
+                        >
+                        <button 
+                            type="submit" 
+                            class="px-2 py-2 rounded-lg bg-amber-300 text-black text-sm font-semibold hover:bg-amber-400 transition-colors w-1/3 md:w-1/3"
+                        >
+                            Draw Funds
+                        </button>
+                    </div>
+
+                    <div class="text-xs text-gray-400">
+                        Available Credit: ${% if active_facility %}{{ active_facility.available_credit|floatformat:2 }}{% else %}0{% endif %}
+                    </div>
+                </form>
+
+                <a href="{% url 'dashboard:credit_history' %}"><button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">Make Payment</button></a>
+                <a href="{% url 'dashboard:credit_history' %}"><button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">View Statements</button></a>
+                <a href="{% url 'dashboard:credit_limit' %}"><button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">Increase Limit</button></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Credit History and Applications -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Activity -->
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-sm text-gray-300">Recent Activity</div>
+                    <div class="text-lg font-semibold">Credit Transactions</div>
+                </div>
+                <button class="px-3 py-2 rounded-md border border-gray-700 hover:bg-white/5 transition-colors text-xs">View All</button>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-green-400/20 flex items-center justify-center text-xs">+</div>
+                        <div>
+                            <div class="font-semibold text-sm">Credit Draw</div>
+                            <div class="text-xs text-gray-400">Aug 31, 2025 • 10:30 AM</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold text-green-400">+$500,000</div>
+                        <div class="text-xs text-gray-400">Wire Transfer</div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-blue-400/20 flex items-center justify-center text-xs">$</div>
+                        <div>
+                            <div class="font-semibold text-sm">Interest Payment</div>
+                            <div class="text-xs text-gray-400">Aug 15, 2025 • 02:00 PM</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold">-$7,850</div>
+                        <div class="text-xs text-gray-400">Monthly Payment</div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-purple-400/20 flex items-center justify-center text-xs">📈</div>
+                        <div>
+                            <div class="font-semibold text-sm">Limit Increase</div>
+                            <div class="text-xs text-gray-400">Jul 28, 2025 • 04:15 PM</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold text-green-400">+$500,000</div>
+                        <div class="text-xs text-gray-400">New Limit</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credit Terms -->
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="text-sm text-gray-300 mb-3">Credit Terms</div>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Interest Rate</span>
+                    <span class="font-semibold">2.85% APR</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Origination Fee</span>
+                    <span class="font-semibold">0.50%</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Annual Fee</span>
+                    <span class="font-semibold">$2,500</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Min. Draw</span>
+                    <span class="font-semibold">$50,000</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Max. Term</span>
+                    <span class="font-semibold">5 Years</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Collateral Ratio</span>
+                    <span class="font-semibold">75% LTV</span>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-gray-700">
+                <button class="w-full px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors text-sm">Apply for Credit</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+
+
+

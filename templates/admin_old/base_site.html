@@ -1,0 +1,170 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | AurumX Admin{% endblock %}
+
+{% block branding %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block userlinks %}{% endblock %}
+
+{% block extrahead %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    primary: '#0b0b0d',
+                    secondary: '#1a202c',
+                    accent: '#f59e0b',
+                    'accent-dark': '#d97706',
+                }
+            }
+        }
+    }
+</script>
+{{ block.super }}
+{% endblock %}
+
+{% block body %}
+<body class="django-admin">
+<div class="flex h-screen">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'admin:index' %}" class="sidebar-brand hover:opacity-80 transition-opacity no-underline">
+                <div class="sidebar-logo">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <span class="sidebar-title">AurumX Admin</span>
+            </a>
+        </div>
+        
+        <div class="sidebar-nav">
+            <ul>
+                <li>
+                    <a href="{% url 'admin:index' %}" class="sidebar-item active">
+                        <i class="fas fa-home sidebar-icon"></i>
+                        <span class="sidebar-text">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:auth_user_changelist' %}" class="sidebar-item">
+                        <i class="fas fa-users sidebar-icon"></i>
+                        <span class="sidebar-text">Users</span>
+                        <span class="sidebar-badge">24</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:portfolios_portfolio_changelist' %}" class="sidebar-item">
+                        <i class="fas fa-coins sidebar-icon"></i>
+                        <span class="sidebar-text">Gold Holdings</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:transactions_transaction_changelist' %}" class="sidebar-item">
+                        <i class="fas fa-exchange-alt sidebar-icon"></i>
+                        <span class="sidebar-text">Transactions</span>
+                        <span class="sidebar-badge" style="background: #ef4444; color: white;">3</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:portfolios_vault_changelist' %}" class="sidebar-item">
+                        <i class="fas fa-warehouse sidebar-icon"></i>
+                        <span class="sidebar-text">Vaults</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:admin_dashboard_securityevent_changelist' %}" class="sidebar-item">
+                        <i class="fas fa-shield-alt sidebar-icon"></i>
+                        <span class="sidebar-text">Security</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:admin_dashboard_approvalrequest_changelist' %}" class="sidebar-item">
+                        <i class="fas fa-check-double sidebar-icon"></i>
+                        <span class="sidebar-text">Approvals</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'admin:admin_dashboard_emailconfig_changelist' %}" class="sidebar-item">
+                        <i class="fas fa-cog sidebar-icon"></i>
+                        <span class="sidebar-text">Settings</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-user">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <p class="user-name">Admin User</p>
+                        <p class="user-email">admin@aurumx.com</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="window.location.href='{% url 'admin:logout' %}'">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="content-header">
+            <div>
+                <h1 class="content-title">{{ title|default:"Dashboard Overview" }}</h1>
+                <p class="content-subtitle">
+                    {% if title == "Site administration" %}
+                        Welcome back, Admin. Here's what's happening with AurumX today.
+                    {% else %}
+                        Manage and monitor your AurumX platform
+                    {% endif %}
+                </p>
+            </div>
+            <div class="content-actions">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="Search...">
+                </div>
+                <select class="language-selector" id="localeSelect">
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="es">Español</option>
+                    <option value="ar">العربية</option>
+                </select>
+            </div>
+        </header>
+        
+        <div class="content-body">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Language switching functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const localeSelect = document.getElementById('localeSelect');
+        if (localeSelect) {
+            localeSelect.addEventListener('change', function() {
+                localStorage.setItem('locale', this.value);
+                // In a real implementation, you would reload the page or make an API call
+                console.log('Language changed to:', this.value);
+            });
+            
+            // Set current language
+            const currentLocale = localStorage.getItem('locale') || 'en';
+            localeSelect.value = currentLocale;
+        }
+    });
+</script>
+</body>
+{% endblock %}

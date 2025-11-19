@@ -1,0 +1,343 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Vault Management - AurumX Admin{% endblock %}
+
+{% block content %}
+<!-- Vault Management Page -->
+<div id="vaults" class="page-content" style="display: none;">
+    <header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold" data-i18n="vaults.title">Vault Management</h1>
+            <p class="text-gray-400" data-i18n="vaults.subtitle">Monitor and manage all vault operations worldwide</p>
+        </div>
+        <div class="flex space-x-3">
+            <button class="bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 px-4 rounded-lg transition-colors">
+                <i class="fas fa-plus mr-2"></i> <span data-i18n="vaults.addVault">Add Vault</span>
+            </button>
+            <button class="bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 rounded-lg transition-colors">
+                <i class="fas fa-sync-alt mr-2"></i> <span data-i18n="vaults.refresh">Refresh</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="p-6">
+        <!-- Vault Status Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-gray-800 rounded-lg p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-400" data-i18n="vaults.totalVaults">Total Vaults</p>
+                        <h3 class="text-3xl font-bold mt-2">8</h3>
+                        <p class="text-green-400 text-sm mt-1">+1 this month</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
+                        <i class="fas fa-warehouse text-blue-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-400" data-i18n="vaults.onlineVaults">Online</p>
+                        <h3 class="text-3xl font-bold mt-2 text-green-400">6</h3>
+                        <p class="text-gray-400 text-sm mt-1">75% operational</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                        <i class="fas fa-check-circle text-green-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-400" data-i18n="vaults.maintenanceVaults">Maintenance</p>
+                        <h3 class="text-3xl font-bold mt-2 text-yellow-400">1</h3>
+                        <p class="text-gray-400 text-sm mt-1">Scheduled</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                        <i class="fas fa-tools text-yellow-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gray-800 rounded-lg p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-400" data-i18n="vaults.offlineVaults">Offline</p>
+                        <h3 class="text-3xl font-bold mt-2 text-red-400">1</h3>
+                        <p class="text-red-400 text-sm mt-1">Requires attention</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
+                        <i class="fas fa-exclamation-triangle text-red-400 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vault Controls -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-4">
+                <h3 class="font-bold text-lg" data-i18n="vaults.controls">Vault Controls</h3>
+                <div class="flex space-x-3 mt-3 md:mt-0">
+                    <button class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors">
+                        <i class="fas fa-stop mr-2"></i> <span data-i18n="vaults.emergencyStop">Emergency Stop</span>
+                    </button>
+                    <button class="bg-yellow-600 hover:bg-yellow-700 text-white py-2 px-4 rounded-lg transition-colors">
+                        <i class="fas fa-tools mr-2"></i> <span data-i18n="vaults.maintenanceMode">Maintenance Mode</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                    <div>
+                        <p class="text-gray-400" data-i18n="vaults.globalStatus">Global Status</p>
+                        <p class="text-green-400 font-semibold" data-i18n="vaults.operational">Operational</p>
+                    </div>
+                    <div class="w-4 h-4 rounded-full bg-green-400"></div>
+                </div>
+                
+                <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                    <div>
+                        <p class="text-gray-400" data-i18n="vaults.securityLevel">Security Level</p>
+                        <p class="text-amber-400 font-semibold" data-i18n="vaults.maximum">Maximum</p>
+                    </div>
+                    <i class="fas fa-shield-alt text-amber-400"></i>
+                </div>
+                
+                <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                    <div>
+                        <p class="text-gray-400" data-i18n="vaults.lastAudit">Last Audit</p>
+                        <p class="text-gray-300 font-semibold">2 hours ago</p>
+                    </div>
+                    <i class="fas fa-clipboard-check text-blue-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vault List -->
+        <div class="bg-gray-800 rounded-lg p-6">
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6">
+                <h3 class="font-bold text-lg" data-i18n="vaults.vaultList">Vault List</h3>
+                <div class="flex space-x-3 mt-3 md:mt-0">
+                    <select class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg px-3 py-2">
+                        <option value="all" data-i18n="vaults.filterAll">All Vaults</option>
+                        <option value="online" data-i18n="vaults.filterOnline">Online</option>
+                        <option value="maintenance" data-i18n="vaults.filterMaintenance">Maintenance</option>
+                        <option value="offline" data-i18n="vaults.filterOffline">Offline</option>
+                    </select>
+                    <input type="text" placeholder="Search vaults..." class="bg-gray-700 text-white px-4 py-2 rounded-lg w-full md:w-64">
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400 border-b border-gray-700">
+                            <th class="pb-3">
+                                <input type="checkbox" class="rounded">
+                            </th>
+                            <th class="pb-3" data-i18n="vaults.th.name">Vault Name</th>
+                            <th class="pb-3" data-i18n="vaults.th.location">Location</th>
+                            <th class="pb-3" data-i18n="vaults.th.status">Status</th>
+                            <th class="pb-3" data-i18n="vaults.th.capacity">Capacity</th>
+                            <th class="pb-3" data-i18n="vaults.th.holdings">Holdings</th>
+                            <th class="pb-3" data-i18n="vaults.th.lastUpdate">Last Update</th>
+                            <th class="pb-3" data-i18n="vaults.th.actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-700">
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="p-4">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="p-4 font-medium">Zurich Vault</td>
+                            <td class="p-4 text-gray-400">Zurich, Switzerland</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-400">
+                                    Online
+                                </span>
+                            </td>
+                            <td class="p-4 text-gray-400">1,000 oz</td>
+                            <td class="p-4 text-white">425.2 oz</td>
+                            <td class="p-4 text-gray-400">2 min ago</td>
+                            <td class="p-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="text-amber-400 hover:text-amber-300" title="Edit Vault">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-red-400 hover:text-red-300" title="Delete Vault">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="p-4">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="p-4 font-medium">Singapore Vault</td>
+                            <td class="p-4 text-gray-400">Singapore</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-400">
+                                    Online
+                                </span>
+                            </td>
+                            <td class="p-4 text-gray-400">800 oz</td>
+                            <td class="p-4 text-white">312.8 oz</td>
+                            <td class="p-4 text-gray-400">5 min ago</td>
+                            <td class="p-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="text-amber-400 hover:text-amber-300" title="Edit Vault">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-red-400 hover:text-red-300" title="Delete Vault">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="p-4">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="p-4 font-medium">Dubai Vault</td>
+                            <td class="p-4 text-gray-400">Dubai, UAE</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 rounded-full text-xs bg-yellow-500/20 text-yellow-400">
+                                    Maintenance
+                                </span>
+                            </td>
+                            <td class="p-4 text-gray-400">750 oz</td>
+                            <td class="p-4 text-white">298.5 oz</td>
+                            <td class="p-4 text-gray-400">1 hour ago</td>
+                            <td class="p-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="text-amber-400 hover:text-amber-300" title="Edit Vault">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-red-400 hover:text-red-300" title="Delete Vault">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="p-4">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="p-4 font-medium">New York Vault</td>
+                            <td class="p-4 text-gray-400">New York, USA</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 rounded-full text-xs bg-green-500/20 text-green-400">
+                                    Online
+                                </span>
+                            </td>
+                            <td class="p-4 text-gray-400">900 oz</td>
+                            <td class="p-4 text-white">211.0 oz</td>
+                            <td class="p-4 text-gray-400">10 min ago</td>
+                            <td class="p-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="text-amber-400 hover:text-amber-300" title="Edit Vault">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-red-400 hover:text-red-300" title="Delete Vault">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="hover:bg-gray-700/50">
+                            <td class="p-4">
+                                <input type="checkbox" class="rounded">
+                            </td>
+                            <td class="p-4 font-medium">Johannesburg Vault</td>
+                            <td class="p-4 text-gray-400">Johannesburg, South Africa</td>
+                            <td class="p-4">
+                                <span class="px-2 py-1 rounded-full text-xs bg-red-500/20 text-red-400">
+                                    Offline
+                                </span>
+                            </td>
+                            <td class="p-4 text-gray-400">600 oz</td>
+                            <td class="p-4 text-white">0 oz</td>
+                            <td class="p-4 text-gray-400">3 hours ago</td>
+                            <td class="p-4">
+                                <div class="flex space-x-2">
+                                    <button class="text-blue-400 hover:text-blue-300" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="text-amber-400 hover:text-amber-300" title="Edit Vault">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-red-400 hover:text-red-300" title="Delete Vault">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Vault management functionality
+    const vaultStatusFilter = document.querySelector('select');
+    const vaultSearch = document.querySelector('input[type="text"]');
+    const vaultRows = document.querySelectorAll('tbody tr');
+    
+    function filterVaults() {
+        const statusFilter = vaultStatusFilter.value;
+        const searchQuery = vaultSearch.value.toLowerCase();
+        
+        vaultRows.forEach(row => {
+            const statusCell = row.querySelector('span');
+            const nameCell = row.querySelector('td:nth-child(2)');
+            
+            let showRow = true;
+            
+            if (statusFilter !== 'all') {
+                const status = statusCell.textContent.toLowerCase();
+                if (!status.includes(statusFilter)) {
+                    showRow = false;
+                }
+            }
+            
+            if (searchQuery && !nameCell.textContent.toLowerCase().includes(searchQuery)) {
+                showRow = false;
+            }
+            
+            row.style.display = showRow ? '' : 'none';
+        });
+    }
+    
+    if (vaultStatusFilter) {
+        vaultStatusFilter.addEventListener('change', filterVaults);
+    }
+    
+    if (vaultSearch) {
+        vaultSearch.addEventListener('input', filterVaults);
+    }
+});
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,117 @@
+<!-- templates/admin_dashboard/security/event_detail.html -->
+{% extends "admin/base.html" %}
+
+{% block title %}Security Event Details{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Security Event Details</h1>
+        <a href="{% url 'admin_dashboard:security' %}" class="px-4 py-2 bg-gray-700 text-white rounded">Back to Security</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Event Info -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Event Information</h2>
+            <dl class="grid grid-cols-2 gap-4">
+                <dt class="text-gray-400">Event ID</dt>
+                <dd class="font-mono">#{{ event.id }}</dd>
+                
+                <dt class="text-gray-400">Type</dt>
+                <dd>{{ event.get_event_type_display }}</dd>
+                
+                <dt class="text-gray-400">Severity</dt>
+                <dd>
+                    <span class="px-2 py-1 text-sm rounded
+                        {% if event.severity == 'HIGH' %}bg-red-500/20 text-red-400
+                        {% elif event.severity == 'MEDIUM' %}bg-yellow-500/20 text-yellow-400
+                        {% else %}bg-green-500/20 text-green-400{% endif %}">
+                        {{ event.get_severity_display }}
+                    </span>
+                </dd>
+                
+                <dt class="text-gray-400">Status</dt>
+                <dd>
+                    <span class="px-2 py-1 text-sm rounded
+                        {% if event.is_resolved %}bg-green-500/20 text-green-400
+                        {% else %}bg-yellow-500/20 text-yellow-400{% endif %}">
+                        {{ event.is_resolved|yesno:"Resolved,Open" }}
+                    </span>
+                </dd>
+                
+                <dt class="text-gray-400">Detected</dt>
+                <dd>{{ event.created_at|date:"M d, Y H:i:s" }}</dd>
+                
+                {% if event.resolved_at %}
+                <dt class="text-gray-400">Resolved</dt>
+                <dd>{{ event.resolved_at|date:"M d, Y H:i:s" }}</dd>
+                
+                <dt class="text-gray-400">Resolved By</dt>
+                <dd>{{ event.resolved_by.username }}</dd>
+                {% endif %}
+            </dl>
+        </div>
+
+        <!-- Event Details -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Event Details</h2>
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Description</h3>
+                    <p>{{ event.description }}</p>
+                </div>
+
+                {% if event.source_ip %}
+                <div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Source IP</h3>
+                    <div class="flex items-center space-x-2">
+                        <p class="font-mono">{{ event.source_ip }}</p>
+                        {% if not event.is_resolved %}
+                        <form method="POST" action="{% url 'admin_dashboard:block_ip' %}" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="ip" value="{{ event.source_ip }}">
+                            <button type="submit" 
+                                class="px-2 py-1 text-xs bg-red-500/20 text-red-400 rounded hover:bg-red-500/30">
+                                Block IP
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if event.metadata %}
+                <div>
+                    <h3 class="text-sm font-medium text-gray-400 mb-1">Additional Data</h3>
+                    <pre class="bg-gray-800 p-4 rounded-lg overflow-x-auto">{{ event.metadata|pprint }}</pre>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        {% if not event.is_resolved %}
+        <div class="bg-gray-900 rounded-lg p-6 lg:col-span-2">
+            <h2 class="text-lg font-semibold mb-4">Resolution</h2>
+            <form method="POST" action="{% url 'admin_dashboard:resolve_security_event' event.id %}">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    <div>
+                        <label for="resolution_notes" class="block text-sm font-medium text-gray-400 mb-1">Resolution Notes</label>
+                        <textarea id="resolution_notes" name="resolution_notes" rows="3" required
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                            Mark as Resolved
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

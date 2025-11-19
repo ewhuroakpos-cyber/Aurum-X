@@ -1,0 +1,75 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block content %}
+<div class="p-6">
+    <h1 class="text-2xl font-bold mb-4">Inspection Requests</h1>
+
+    <form method="get" class="mb-4">
+        <div class="flex gap-2">
+            <input type="text" name="search" value="{{ current_filters.search|default:'' }}" placeholder="Search by email, investor or notes" class="p-2 bg-gray-900 border border-gray-700 rounded w-1/2" />
+            <select name="status" class="p-2 bg-gray-900 border border-gray-700 rounded">
+                <option value="all" {% if current_filters.status == 'all' %}selected{% endif %}>All</option>
+                <option value="pending" {% if current_filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="acknowledged" {% if current_filters.status == 'acknowledged' %}selected{% endif %}>Acknowledged</option>
+                <option value="completed" {% if current_filters.status == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if current_filters.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+            <button class="px-3 py-2 bg-amber-300 text-black rounded">Filter</button>
+        </div>
+    </form>
+
+    <div class="bg-black/30 border border-gray-800 rounded-lg overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-700">
+            <thead class="bg-gray-900">
+                <tr>
+                    <th class="px-4 py-2 text-left text-xs">Created</th>
+                    <th class="px-4 py-2 text-left text-xs">Vault</th>
+                    <th class="px-4 py-2 text-left text-xs">Allocations</th>
+                    <th class="px-4 py-2 text-left text-xs">Investor</th>
+                    <th class="px-4 py-2 text-left text-xs">Contact Email</th>
+                    <th class="px-4 py-2 text-left text-xs">Preferred Date</th>
+                    <th class="px-4 py-2 text-left text-xs">Status</th>
+                    <th class="px-4 py-2 text-left text-xs">Notes</th>
+                </tr>
+            </thead>
+            <tbody class="bg-black">
+                {% for r in requests %}
+                <tr class="border-t border-gray-800">
+                    <td class="px-4 py-3 text-sm">{{ r.created_at }}</td>
+                    <td class="px-4 py-3 text-sm"><a href="{% url 'admin_dashboard:inspection_request_detail' r.id %}" class="text-amber-300">{{ r.vault.name }}</a></td>
+                    <td class="px-4 py-3 text-sm">
+                        {% if r.investor and r.investor.portfolio %}
+                            {% for a in r.investor.portfolio.allocations.all %}
+                                <div class="text-xs">{{ a.vault.name }}: {{ a.amount }} oz</div>
+                            {% empty %}
+                                <div class="text-xs text-gray-400">No allocations</div>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-xs text-gray-400">--</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-sm">{% if r.investor %}{{ r.investor.name }}{% else %}--{% endif %}</td>
+                    <td class="px-4 py-3 text-sm">{{ r.contact_email }}</td>
+                    <td class="px-4 py-3 text-sm">
+                        <form method="post" action="{% url 'admin_dashboard:inspection_request_action' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="id" value="{{ r.id }}" />
+                            <button name="action" value="ack" class="px-2 py-1 mr-1 bg-blue-600 text-white rounded text-xs">Acknowledge</button>
+                            <button name="action" value="complete" class="px-2 py-1 mr-1 bg-green-600 text-white rounded text-xs">Complete</button>
+                            <button name="action" value="cancel" class="px-2 py-1 bg-red-600 text-white rounded text-xs">Cancel</button>
+                        </form>
+                    </td>
+                    <td class="px-4 py-3 text-sm">{% if r.preferred_date %}{{ r.preferred_date }}{% else %}--{% endif %}</td>
+                    <td class="px-4 py-3 text-sm">{{ r.status }}</td>
+                    <td class="px-4 py-3 text-sm">{{ r.notes|truncatechars:120 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="p-6 text-center text-sm text-gray-400">No inspection requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

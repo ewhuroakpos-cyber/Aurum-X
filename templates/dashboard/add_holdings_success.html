@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Holdings Added - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="p-4 rounded-2xl border border-gray-800 bg-black/30">
+    {% if transaction.status == 'pending' %}
+    <div class="text-yellow-400 font-semibold mb-2">Holdings request submitted — pending verification</div>
+    <div class="text-sm text-gray-300">Request #{{ transaction.id }} — {{ transaction.amount }} oz @ ${{ transaction.price_per_ounce }} / oz</div>
+    <div class="text-xs text-gray-400 mt-1">An administrator will verify your proof of payment and confirm the transaction. Your portfolio will be updated once confirmed.</div>
+    {% else %}
+    <div class="text-green-400 font-semibold mb-2">Holdings added successfully</div>
+    <div class="text-sm text-gray-300">Transaction #{{ transaction.id }} — {{ transaction.amount }} oz @ ${{ transaction.price_per_ounce }} / oz</div>
+    {% endif %}
+        <div class="text-xs text-gray-400 mt-1">Destination vault: {{ transaction.destination_vault }}</div>
+        <div class="mt-4 flex gap-3">
+            <a href="{% url 'dashboard:holdings' %}" class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Back to Holdings</a>
+            <a href="{% url 'dashboard:dashboard' %}" class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Go to Dashboard</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+

@@ -1,0 +1,33 @@
+{% extends 'website/base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-12">
+    <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold mb-2">AurumX Demo Dashboard</h1>
+        <p class="text-gray-400 max-w-2xl mx-auto">This demo highlights our dashboard features: portfolio valuation, order execution, and audit reports. Sign in to explore the full demo.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-gray-900/40 p-6 rounded-lg">
+            <h3 class="font-semibold mb-2">Portfolio Snapshot</h3>
+            <p class="text-sm text-gray-400">See real-time valuation, allocation breakdown, and performance metrics.</p>
+        </div>
+        <div class="bg-gray-900/40 p-6 rounded-lg">
+            <h3 class="font-semibold mb-2">Order Execution</h3>
+            <p class="text-sm text-gray-400">Simulate limit and market orders, view execution history and settlement.</p>
+        </div>
+        <div class="bg-gray-900/40 p-6 rounded-lg">
+            <h3 class="font-semibold mb-2">Reporting</h3>
+            <p class="text-sm text-gray-400">Export compliance-ready reports and audit trails.</p>
+        </div>
+        <div class="bg-gray-900/40 p-6 rounded-lg">
+            <h3 class="font-semibold mb-2">Integrations</h3>
+            <p class="text-sm text-gray-400">Connect via REST APIs and webhooks to your systems.</p>
+        </div>
+    </div>
+
+    <div class="mt-8 text-center">
+        <a href="{% url 'authentication:signin' %}" class="inline-block bg-amber-400 text-black px-6 py-3 rounded-lg font-semibold">Sign in to demo</a>
+    </div>
+</div>
+{% endblock %}

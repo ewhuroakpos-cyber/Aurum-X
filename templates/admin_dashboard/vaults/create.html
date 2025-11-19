@@ -1,0 +1,62 @@
+<!-- templates/admin_dashboard/vaults/create.html -->
+{% extends "admin/base.html" %}
+
+{% block title %}Create New Vault{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Create New Vault</h1>
+        <a href="{% url 'admin_dashboard:vaults' %}" class="px-4 py-2 bg-gray-700 text-white rounded">Back to Vaults</a>
+    </div>
+
+    <div class="max-w-xl mx-auto">
+        <div class="bg-gray-900 rounded-lg p-6">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-400 mb-1">Vault Name</label>
+                        <input type="text" id="name" name="name" required
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3">
+                    </div>
+
+                    <div>
+                        <label for="type" class="block text-sm font-medium text-gray-400 mb-1">Vault Type</label>
+                        <select id="type" name="type" required
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3">
+                            {% for type_code, type_name in vault_types %}
+                                <option value="{{ type_code }}">{{ type_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-400 mb-1">Description</label>
+                        <textarea id="description" name="description" rows="3"
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3"></textarea>
+                    </div>
+
+                    <div>
+                        <label for="location" class="block text-sm font-medium text-gray-400 mb-1">Location</label>
+                        <input type="text" id="location" name="location"
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3">
+                    </div>
+
+                    <div>
+                        <label for="capacity" class="block text-sm font-medium text-gray-400 mb-1">Total Capacity (oz)</label>
+                        <input type="number" id="capacity" name="capacity" step="0.00000001" required
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3">
+                    </div>
+
+                    <div class="flex justify-end space-x-4 mt-6">
+                        <a href="{% url 'admin_dashboard:vaults' %}" 
+                            class="px-4 py-2 bg-gray-700 text-white rounded">Cancel</a>
+                        <button type="submit" class="px-4 py-2 bg-amber-500 text-black rounded">Create Vault</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

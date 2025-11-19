@@ -1,0 +1,80 @@
+{% extends 'website/base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="text-center mb-12">
+    <h1 class="text-4xl md:text-5xl font-bold mb-6 translatable">{% trans "AurumX Platform" %}</h1>
+        <p class="text-gray-400 max-w-2xl mx-auto translatable">
+            {% trans "Experience institutional-grade gold investment through our cutting-edge platform." %}
+        </p>
+    </div>
+    <div class="max-w-6xl mx-auto">
+        <div class="bg-gray-900/50 rounded-2xl p-8 mb-8 text-center">
+            <h2 class="text-2xl font-bold mb-4 translatable">{% trans "Platform Features" %}</h2>
+            <p class="text-gray-400 mb-4 translatable">{% trans "We're building the most advanced gold investment platform. Below are some of the core capabilities we're delivering." %}</p>
+            <a href="{{ demo_cta }}">
+                <button class="bg-amber-400 text-black px-6 py-3 rounded-lg font-semibold translatable">
+                    {% trans "Sign up" %}
+                </button>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for f in platform_features %}
+            <div class="bg-gray-900/40 rounded-lg p-5 hover:scale-105 transition-transform flex flex-col">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 rounded-md bg-gray-800 flex items-center justify-center">
+                        {% if f.icon == 'price' %}
+                        <!-- Price SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-3 0-5 2-5 4s2 4 5 4 5-2 5-4-2-4-5-4z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v4"></path></svg>
+                        {% elif f.icon == 'vault' %}
+                        <!-- Vault SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7h18v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"></path></svg>
+                        {% elif f.icon == 'chain' %}
+                        <!-- Chain SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 14a3 3 0 0 1 0-4l3-3a3 3 0 0 1 4 4l-1 1"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10a3 3 0 0 1 0 4l-3 3a3 3 0 0 1-4-4l1-1"></path></svg>
+                        {% elif f.icon == 'orders' %}
+                        <!-- Orders SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 6h.01M6 14h.01M6 18h.01"></path></svg>
+                        {% elif f.icon == 'automation' %}
+                        <!-- Automation SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6l4 2"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.24 7.76A9 9 0 11.76 19.24 9 9 0 0120.24 7.76z"></path></svg>
+                        {% elif f.icon == 'reports' %}
+                        <!-- Reports SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-6a2 2 0 012-2h4"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 12v6a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h6"></path></svg>
+                        {% elif f.icon == 'api' %}
+                        <!-- API SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 20v-6"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6v6"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 12h-6"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 12H4"></path></svg>
+                        {% elif f.icon == 'shield' %}
+                        <!-- Shield SVG -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 2l7 4v6c0 5-3.58 9.74-7 10-3.42-.26-7-5-7-10V6l7-4z"></path></svg>
+                        {% else %}
+                        <!-- Default icon -->
+                        <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+                        {% endif %}
+                    </div>
+                    <h3 class="font-semibold translatable">{{ f.title }}</h3>
+                </div>
+                <p class="text-sm text-gray-400 translatable">{{ f.desc }}</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-10 bg-gray-900/50 rounded-2xl p-8">
+            <h3 class="text-xl font-semibold mb-3 translatable">{% trans "Why AurumX" %}</h3>
+            <p class="text-gray-300 mb-3 translatable">{% trans "AurumX combines institutional custody, audited proof-of-reserves, and modern tokenization to deliver a secure, transparent, and liquid way to hold gold. Our platform targets professional investors, family offices, and institutions seeking operational-grade tooling and compliance-ready reporting." %}</p>
+            <ul class="list-disc list-inside text-gray-400">
+                <li class="translatable">{% trans "Enterprise-grade security and controls" %}</li>
+                <li class="translatable">{% trans "Automated settlement and reconciliation" %}</li>
+                <li class="translatable">{% trans "Flexible integrations and APIs" %}</li>
+                <li class="translatable">{% trans "Compliance, reporting, and export tools" %}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

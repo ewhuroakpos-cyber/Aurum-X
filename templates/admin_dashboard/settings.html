@@ -1,0 +1,213 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}System Settings - AurumX Admin{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-bold" data-i18n="system.title">System Settings</h1>
+        <p class="text-gray-400" data-i18n="system.subtitle">Configure platform, security, email and operational preferences</p>
+    </div>
+    <div class="flex space-x-3">
+        <button class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors" onclick="saveSettings()">
+            <i class="fas fa-save mr-2"></i> <span data-i18n="system.saveChanges">Save Changes</span>
+        </button>
+    </div>
+</header>
+
+<div class="p-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- General -->
+        <div class="card p-6">
+            <h3 class="font-bold text-lg mb-6" data-i18n="system.general">General</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.companyName">Company Name</label>
+                    <input type="text" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg" value="AurumX">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.supportEmail">Support Email</label>
+                    <input type="email" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg" value="support@aurumx.com">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.brandColor">Brand Color</label>
+                    <div class="flex items-center space-x-3">
+                        <input type="color" class="w-12 h-10 rounded-lg border border-gray-700" value="#f59e0b">
+                        <span class="text-gray-400">#f59e0b</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Localization -->
+        <div class="card p-6">
+            <h3 class="font-bold text-lg mb-6" data-i18n="system.localization">Localization</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.defaultLanguage">Default Language</label>
+                    <select class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg">
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                        <option value="es">Español</option>
+                        <option value="ar">العربية</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-medium text-sm" data-i18n="system.rtlSupport">Enable RTL Support</p>
+                        <p class="text-xs text-gray-400">Right-to-left language support</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Security -->
+        <div class="card p-6">
+            <h3 class="font-bold text-lg mb-6" data-i18n="system.security">Security Policies</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.passwordPolicy">Password Policy</label>
+                    <select class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg">
+                        <option>Strong (12+ chars, mixed case, numbers, symbols)</option>
+                        <option>Medium (8+ chars, mixed case, numbers)</option>
+                        <option>Basic (6+ chars)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.sessionTimeout">Session Timeout (minutes)</label>
+                    <input type="number" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg" value="30">
+                </div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-medium text-sm" data-i18n="system.require2fa">Require 2FA for Admins</p>
+                        <p class="text-xs text-gray-400">Force two-factor authentication</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email -->
+        <div class="card p-6">
+            <h3 class="font-bold text-lg mb-6" data-i18n="system.email">Email (SMTP)</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.smtpServer">SMTP Server</label>
+                    <input type="text" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg" value="smtp.aurumx.com">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.smtpPort">Port</label>
+                    <input type="number" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg" value="587">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.smtpUser">Username</label>
+                    <input type="text" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg" value="noreply@aurumx.com">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1" data-i18n="system.smtpPassword">Password</label>
+                    <input type="password" class="w-full bg-gray-700 text-white px-3 py-2 rounded-lg" value="••••••••">
+                </div>
+                <button class="w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 px-4 rounded-lg transition-colors" onclick="testEmailConfig()">
+                    Test Email Configuration
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Backup -->
+        <div class="card p-6">
+            <h3 class="font-bold text-lg mb-6" data-i18n="system.backup">Backup & Maintenance</h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                    <div>
+                        <p class="font-medium text-sm">Last Backup</p>
+                        <p class="text-xs text-gray-400">Aug 31, 2025 02:00 AM</p>
+                    </div>
+                    <span class="text-sm text-green-400">Success</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                    <div>
+                        <p class="font-medium text-sm">Backup Size</p>
+                        <p class="text-xs text-gray-400">245.6 MB</p>
+                    </div>
+                    <span class="text-sm text-blue-400">Compressed</span>
+                </div>
+                <button class="w-full bg-amber-500 hover:bg-amber-600 text-black font-semibold py-2 px-4 rounded-lg transition-colors">
+                    <i class="fas fa-download mr-2"></i> <span data-i18n="system.backupNow">Run Backup Now</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Feature Flags -->
+        <div class="card p-6">
+            <h3 class="font-bold text-lg mb-6" data-i18n="system.featureFlags">Feature Flags</h3>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-medium text-sm" data-i18n="system.betaFeatures">Enable Beta Features</p>
+                        <p class="text-xs text-gray-400">Access to experimental features</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                    </label>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-medium text-sm">Maintenance Mode</p>
+                        <p class="text-xs text-gray-400">Temporarily disable user access</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                    </label>
+                </div>
+                <button class="w-full bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                    Clear System Cache
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    async function testEmailConfig() {
+        const to = prompt('Send test email to:');
+        if (!to) return;
+        try {
+            const resp = await fetch('{% url "admin_dashboard:api_email_test" %}', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') || '' }, body: JSON.stringify({ to }) });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Failed to send test email');
+            alert('Test email sent.');
+        } catch (e) {
+            alert(e.message);
+        }
+    }
+
+    async function saveSettings() {
+        // Placeholder: implement persistence as needed; here we just confirm
+        alert('Settings saved.');
+    }
+</script>
+{% endblock %}
+

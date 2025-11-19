@@ -1,0 +1,176 @@
+{% extends 'website/base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold mb-6">AurumX Membership</h1>
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 translatable">{% trans "Membership" %}</h1>
+        <p class="text-gray-400 max-w-2xl mx-auto">
+            Choose your tier of access to institutional-grade tokenized gold. Each membership level offers unique benefits and exclusive features.
+        </p>
+    </div>
+
+    <!-- Membership Tiers -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+        <!-- Standard Tier -->
+        <div class="p-8 rounded-2xl border border-gray-800 bg-black/30">
+            <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold mb-2">{% trans "Aurum Standard" %}</h3>
+                <div class="text-4xl font-bold text-amber-400 mb-2">$0</div>
+                <div class="text-gray-400">Setup fee</div>
+            </div>
+            
+            <ul class="space-y-3 mb-8">
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-green-400 rounded-full mr-3"></span>
+                    Global gold access with instant liquidity
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-green-400 rounded-full mr-3"></span>
+                    Fractional purchases as low as 1 gram
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-green-400 rounded-full mr-3"></span>
+                    Standard insured custody
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-green-400 rounded-full mr-3"></span>
+                    Annual independent audits
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-green-400 rounded-full mr-3"></span>
+                    Priority support within 24 hours
+                </li>
+            </ul>
+            
+                    <button class="w-full bg-gray-700 hover:bg-gray-600 text-white py-3 rounded-lg transition-colors translatable">
+                        {% trans "Join — Limited Spots" %}
+                    </button>
+        </div>
+
+        <!-- Elite Tier -->
+        <div class="p-8 rounded-2xl border-2 border-amber-400 bg-black/30 relative">
+            <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                <span class="px-4 py-1 bg-amber-400 text-black rounded-full text-sm font-semibold">Most Popular</span>
+            </div>
+            
+            <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold mb-2">{% trans "Aurum Elite" %}</h3>
+                <div class="text-4xl font-bold text-amber-400 mb-2">$5,000</div>
+                <div class="text-gray-400">Annual membership</div>
+            </div>
+            
+            <ul class="space-y-3 mb-8">
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-amber-400 rounded-full mr-3"></span>
+                    Dedicated personal broker
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-amber-400 rounded-full mr-3"></span>
+                    Live vault telemetry & real-time security feed
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-amber-400 rounded-full mr-3"></span>
+                    Exclusive access to AurumX private clubs & VIP events
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-amber-400 rounded-full mr-3"></span>
+                    Concierge service for wealth planning & bespoke allocations
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-amber-400 rounded-full mr-3"></span>
+                    Quarterly private audits & legal compliance team
+                </li>
+            </ul>
+            
+                    <button class="w-full bg-amber-400 text-black font-semibold py-3 rounded-lg hover:bg-amber-300 transition-colors translatable">
+                        {% trans "Apply — Invite Only" %}
+                    </button>
+        </div>
+
+        <!-- Sovereign Tier -->
+        <div class="p-8 rounded-2xl border border-gray-800 bg-black/30">
+            <div class="text-center mb-6">
+                    <h3 class="text-2xl font-bold mb-2">{% trans "Aurum Sovereign" %}</h3>
+                <div class="text-4xl font-bold text-amber-400 mb-2">Custom</div>
+                <div class="text-gray-400">Pricing</div>
+            </div>
+            
+            <ul class="space-y-3 mb-8">
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-purple-400 rounded-full mr-3"></span>
+                    Family office integration with direct advisory
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-purple-400 rounded-full mr-3"></span>
+                    Legacy planning and intergenerational wealth transfer
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-purple-400 rounded-full mr-3"></span>
+                    Voting rights on AurumX board strategic initiatives
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-purple-400 rounded-full mr-3"></span>
+                    Access to private multi-country vaults & diplomatic custody
+                </li>
+                <li class="flex items-center text-sm">
+                    <span class="w-2 h-2 bg-purple-400 rounded-full mr-3"></span>
+                    Bespoke concierge and dedicated security team
+                </li>
+            </ul>
+            
+            <a href="{% url 'website:contact' %}">
+                    <button class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg transition-colors translatable">
+                            {% trans "Contact Sales — Sovereign Access Only" %}
+                    </button>
+            </a>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="bg-gray-900/50 rounded-2xl p-8">
+        <h2 class="text-2xl font-bold mb-8 text-center">Frequently Asked Questions</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-4">
+                <div>
+                    <h3 class="font-semibold mb-2">What is the minimum investment?</h3>
+                    <p class="text-sm text-gray-400">You can start with as little as 1 gram of gold (approximately $65). There's no maximum limit for any tier.</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-2">How secure are the vaults?</h3>
+                    <p class="text-sm text-gray-400">All vaults are insured by leading market underwriters and meet the highest security standards. We partner with trusted custodians like Brinks and JP Morgan.</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-2">Can I withdraw my gold physically?</h3>
+                    <p class="text-sm text-gray-400">Yes, Aurum Elite and Sovereign members can request physical delivery of their gold holdings, subject to minimum quantities and processing fees.</p>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <h3 class="font-semibold mb-2">What fees do you charge?</h3>
+                    <p class="text-sm text-gray-400">Standard tier has no membership fees, only transaction fees. Elite tier has an annual membership fee of $5,000. Sovereign pricing is customized.</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-2">How do I get started?</h3>
+                    <p class="text-sm text-gray-400">Complete our onboarding process, verify your identity, and fund your account. The process typically takes 1-3 business days.</p>
+                </div>
+                
+                <div>
+                    <h3 class="font-semibold mb-2">Is my investment insured?</h3>
+                    <p class="text-sm text-gray-400">Yes, all gold holdings are fully insured against theft, loss, and damage. Coverage is provided by leading insurance providers.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

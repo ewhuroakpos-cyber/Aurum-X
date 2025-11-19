@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Settings - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<!-- Settings Section -->
+<section id="settings-section" class="dashboard-section">
+    <form id="settingsForm" method="post" action="{% url 'dashboard:settings' %}">
+        {% csrf_token %}
+        <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="text-2xl font-extrabold">Account Settings</h1>
+                <div class="text-xs text-gray-400 mt-1">Manage your account preferences and security</div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button type="button" class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Export Data</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Save Changes</button>
+            </div>
+        </div>
+    <!-- Settings Navigation -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <button type="button" class="settings-tab p-4 rounded-lg bg-amber-400/10 border border-amber-400/20 text-left" data-tab="profile">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-400/20 flex items-center justify-center text-lg">👤</div>
+                <div>
+                    <div class="font-semibold text-sm">Profile</div>
+                    <div class="text-xs text-gray-400">Personal information</div>
+                </div>
+            </div>
+        </button>
+        <button type="button" class="settings-tab p-4 rounded-lg bg-white/5 border border-gray-700 text-left hover:bg-white/10 transition-colors" data-tab="security">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-green-400/20 flex items-center justify-center text-lg">🔒</div>
+                <div>
+                    <div class="font-semibold text-sm">Security</div>
+                    <div class="text-xs text-gray-400">Password & 2FA</div>
+                </div>
+            </div>
+        </button>
+        <button type="button" class="settings-tab p-4 rounded-lg bg-white/5 border border-gray-700 text-left hover:bg-white/10 transition-colors" data-tab="notifications">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-purple-400/20 flex items-center justify-center text-lg">🔔</div>
+                <div>
+                    <div class="font-semibold text-sm">Notifications</div>
+                    <div class="text-xs text-gray-400">Alerts & updates</div>
+                </div>
+            </div>
+        </button>
+        <button type="button" class="settings-tab p-4 rounded-lg bg-white/5 border border-gray-700 text-left hover:bg-white/10 transition-colors" data-tab="preferences">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-400/20 flex items-center justify-center text-lg">⚙️</div>
+                <div>
+                    <div class="font-semibold text-sm">Preferences</div>
+                    <div class="text-xs text-gray-400">Display & language</div>
+                </div>
+            </div>
+        </button>
+    </div>
+
+    <!-- Profile Settings -->
+    <div id="profile-settings" class="settings-content">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Personal Information</div>
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block">First Name</label>
+                                <input type="text" value="{{ user.first_name }}" name="first_name" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block">Last Name</label>
+                                <input type="text" value="{{ user.last_name }}" name="last_name" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Email Address</label>
+                            <input type="email" value="{{ user.email }}" name="email" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block">Phone Number</label>
+                                <input type="tel" value="{{ investor.phone|default:'' }}" name="phone_number" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block">Country</label>
+                                <select name="country" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                                    {% for country in countries %}
+                                    <option value="{{ country }}" {% if investor.country == country %}selected{% endif %}>{{ country }}</option>
+                                    {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Job Title</label>
+                        <input type="text" value="Investment Manager" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Company</label>
+                        <input type="text" value="AurumX Capital" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Profile Photo</div>
+                <div class="text-center">
+                    <div class="w-24 h-24 rounded-full bg-amber-400/20 flex items-center justify-center text-2xl font-semibold mx-auto mb-4">AS</div>
+                    <button class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">Change Photo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Settings -->
+    <div id="security-settings" class="settings-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Password Security</div>
+                
+                <div class="space-y-4">
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block">Interface Language</label>
+                            <select name="preferred_language" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                                {% for lang in languages %}
+                                <option value="{{ lang.code }}" {% if investor.preferred_language == lang.code or request.LANGUAGE_CODE == lang.code %}selected{% endif %}>{{ lang.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="text-xs text-gray-500 mt-1">Choose your preferred language for the dashboard interface</div>
+                        </div>
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Current Password</label>
+                        <input type="password" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">New Password</label>
+                        <input type="password" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Confirm New Password</label>
+                        <input type="password" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                    </div>
+                    
+                    <button class="w-full px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Update Password</button>
+                </div>
+            </div>
+            
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Two-Factor Authentication</div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                        <div>
+                            <div class="font-semibold text-sm">SMS Authentication</div>
+                            <div class="text-xs text-gray-400">Receive codes via SMS</div>
+                        </div>
+                        <div class="text-xs text-green-400 bg-green-400/10 px-2 py-1 rounded">Enabled</div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                        <div>
+                            <div class="font-semibold text-sm">Authenticator App</div>
+                            <div class="text-xs text-gray-400">Google Authenticator, Authy</div>
+                        </div>
+                        <div class="text-xs text-gray-400 bg-gray-400/10 px-2 py-1 rounded">Disabled</div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-gray-700">
+                        <div>
+                            <div class="font-semibold text-sm">Hardware Key</div>
+                            <div class="text-xs text-gray-400">YubiKey, FIDO2</div>
+                        </div>
+                        <div class="text-xs text-gray-400 bg-gray-400/10 px-2 py-1 rounded">Disabled</div>
+                    </div>
+                    
+                    <button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Configure 2FA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications Settings -->
+    <div id="notifications-settings" class="settings-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Email Notifications</div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Price Alerts</div>
+                            <div class="text-xs text-gray-400">Gold price movements</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Trade Confirmations</div>
+                            <div class="text-xs text-gray-400">Transaction notifications</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Security Alerts</div>
+                            <div class="text-xs text-gray-400">Login attempts, changes</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Market Updates</div>
+                            <div class="text-xs text-gray-400">Research and analysis</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Push Notifications</div>
+                
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Mobile Alerts</div>
+                            <div class="text-xs text-gray-400">Push notifications on mobile</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Desktop Notifications</div>
+                            <div class="text-xs text-gray-400">Browser notifications</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Urgent Alerts</div>
+                            <div class="text-xs text-gray-400">Critical security events</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preferences Settings -->
+    <div id="preferences-settings" class="settings-content hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Display Preferences</div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Theme</label>
+                        <select class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            <option>Dark (Default)</option>
+                            <option>Light</option>
+                            <option>Auto</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Currency</label>
+                        <select class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            <option>USD - US Dollar</option>
+                            <option>EUR - Euro</option>
+                            <option>GBP - British Pound</option>
+                            <option>CHF - Swiss Franc</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Time Zone</label>
+                        <select class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            <option>UTC-5 (EST)</option>
+                            <option>UTC+0 (GMT)</option>
+                            <option>UTC+1 (CET)</option>
+                            <option>UTC+8 (SGT)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Date Format</label>
+                        <select class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            <option>MM/DD/YYYY</option>
+                            <option>DD/MM/YYYY</option>
+                            <option>YYYY-MM-DD</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Language & Region</div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Language</label>
+                        <select class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            <option>English</option>
+                            <option>Français</option>
+                            <option>Español</option>
+                            <option>العربية</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Number Format</label>
+                        <select class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            <option>1,234.56 (US)</option>
+                            <option>1 234,56 (EU)</option>
+                            <option>1'234.56 (CH)</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="text-xs text-gray-400 mb-2 block">Chart Timeframe</label>
+                        <select class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                            <option>1 Day</option>
+                            <option>1 Week</option>
+                            <option>1 Month</option>
+                            <option>1 Year</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-semibold text-sm">Auto-refresh</div>
+                            <div class="text-xs text-gray-400">Auto-update data</div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400"></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Settings tab functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabs = document.querySelectorAll('.settings-tab');
+        const contents = document.querySelectorAll('.settings-content');
+        
+        // Function to switch tabs
+        function switchTab(targetTab) {
+            // Save active tab to session storage
+            sessionStorage.setItem('activeSettingsTab', targetTab);
+            
+            // Remove active class from all tabs
+            tabs.forEach(t => {
+                t.classList.remove('bg-amber-400/10', 'border-amber-400/20');
+                t.classList.add('bg-white/5', 'border-gray-700');
+            });
+            
+            // Add active class to target tab
+            const activeTab = document.querySelector(`[data-tab="${targetTab}"]`);
+            if (activeTab) {
+                activeTab.classList.add('bg-amber-400/10', 'border-amber-400/20');
+                activeTab.classList.remove('bg-white/5', 'border-gray-700');
+            }
+            
+            // Hide all content
+            contents.forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show target content
+            const targetContent = document.getElementById(targetTab + '-settings');
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+        }
+        
+        // Add click handlers to tabs
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const targetTab = this.getAttribute('data-tab');
+                switchTab(targetTab);
+            });
+        });
+        
+        // Restore active tab from session storage or default to profile
+        const activeTab = sessionStorage.getItem('activeSettingsTab') || 'profile';
+        switchTab(activeTab);
+        
+        // Handle form submission
+        const form = document.getElementById('settingsForm');
+        if (form) {
+            form.addEventListener('submit', function() {
+                // Show loading state if needed
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="opacity-50">Saving...</span>';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

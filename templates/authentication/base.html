@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="{{ current_language|default:'en' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ page_title|default:"AurumX Authentication" }}{% endblock %}</title>
+    
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        /* Rotating gold coin animation */
+        @keyframes spin {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .coin {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle at 30% 30%, #FFD700 0%, #FFB800 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 20px #FFD700, 0 0 60px #FFB800;
+            animation: spin 1s linear forwards;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d97706;
+        }
+
+        /* Form styling */
+        .form-error {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .form-field-error {
+            border-color: #ef4444 !important;
+        }
+
+        /* Container styling – matches your UI */
+        /* Hide the "Google Translate" text label */
+        
+        #google_translate_element {
+            margin-top: auto !important;
+            margin-bottom: auto !important;
+            margin-left: auto !important;
+        }
+        
+        .my-translator .goog-te-gadget span {
+            display: none !important;
+        }
+
+        /* Hide the Google logo + power text */
+        .goog-te-gadget img,
+        .goog-logo-link {
+            display: none !important;
+        }
+
+        /* Remove top blue Google bar */
+        .goog-te-banner-frame {
+            display: none !important;
+        }
+        body { top: 0 !important; }
+
+        /* Keep only the dropdown */
+        .goog-te-gadget {
+            font-size: 0 !important; /* hides extra text */
+        }
+
+        /* Style the dropdown itself */
+        .goog-te-combo {
+            font-size: 12px !important;
+            background: #1f2937 !important; /* gray-800 */
+            color: #e5e7eb !important;      /* gray-200 */
+            border: 1px solid #374151 !important; /* gray-700 */
+            border-radius: 0.5rem !important;
+            padding: 5px 8px !important;
+        }
+
+        .VIpgJd-ZVi9od-l4eHX-hSRGPd {
+            display: none !important;
+        }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-black text-white min-h-screen">
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="overlay hidden">
+        <div class="coin"></div>
+        <div class="text-center">
+            <div class="text-lg font-semibold mb-2">Accessing your vaults...</div>
+            <div class="text-sm text-gray-400">Please wait while we verify your credentials</div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-md border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="{% url 'website:home' %}" class="flex items-center gap-3 hover:opacity-80 transition-opacity no-underline">
+                <div class="w-8 h-8 rounded-lg bg-amber-400 flex items-center justify-center font-bold text-black text-sm">
+                    Au
+                </div>
+                <div>
+                    <div class="font-bold text-lg text-white">AurumX</div>
+                    <div class="text-xs text-gray-400">
+                        Tokenized Gold. Institutional Grade.
+                    </div>
+                </div>
+            </a>
+
+            <!-- Language Switcher -->
+            <!-- Google Translate Widget -->
+            <div id="google_translate_element" class="px-4 mb-4"></div>
+
+            <script type="text/javascript">
+                function googleTranslateElementInit() {
+                    new google.translate.TranslateElement(
+                        {pageLanguage: 'en'},
+                        'google_translate_element'
+                    );
+                }
+            </script>
+
+            <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-20">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-8">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <div class="flex items-center justify-center gap-3 mb-4">
+                <div class="w-6 h-6 rounded-lg bg-amber-400 flex items-center justify-center font-bold text-black text-xs">
+                    Au
+                </div>
+                <div class="font-bold">AurumX</div>
+            </div>
+            <p class="text-sm text-gray-400">
+                Tokenized Gold · Institutional Grade
+            </p>
+            <div class="mt-4 text-xs text-gray-500">
+                <a href="#" class="hover:text-gray-400 mr-4">Terms</a>
+                <a href="#" class="hover:text-gray-400 mr-4">Privacy</a>
+                <a href="#" class="hover:text-gray-400 mr-4">Security</a>
+                <a href="#" class="hover:text-gray-400">Support</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Language switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const localeSelect = document.getElementById('localeSelect');
+            if (localeSelect) {
+                localeSelect.addEventListener('change', function() {
+                    localStorage.setItem('locale', this.value);
+                    window.location.reload();
+                });
+
+                const currentLocale = localStorage.getItem('locale') || 'en';
+                localeSelect.value = currentLocale;
+            }
+        });
+
+        // Form submission loading
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.add('hidden');
+        }
+
+        // Add loading overlay to forms
+        document.addEventListener('DOMContentLoaded', function() {
+            const forms = document.querySelectorAll('form');
+            forms.forEach(form => {
+                form.addEventListener('submit', function() {
+                    setTimeout(showLoading, 100);
+                });
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+
+
+
+

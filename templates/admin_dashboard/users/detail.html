@@ -1,0 +1,134 @@
+<!-- templates/admin_dashboard/users/detail.html -->
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}User Details - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">User Details</h1>
+        <div class="space-x-4">
+            <a href="{% url 'admin_dashboard:user_credit' user.id %}" class="px-4 py-2 bg-amber-500 text-black rounded">Manage Credit</a>
+            <a href="{% url 'admin_dashboard:users' %}" class="px-4 py-2 bg-gray-700 text-white rounded">Back to Users</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- User Info -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">User Information</h2>
+            <dl class="grid grid-cols-2 gap-4">
+                <dt class="text-gray-400">Username</dt>
+                <dd>{{ user.username }}</dd>
+                <dt class="text-gray-400">Email</dt>
+                <dd>{{ user.email }}</dd>
+                <dt class="text-gray-400">Status</dt>
+                <dd>
+                    {% if user.is_active %}
+                        <span class="text-green-400">Active</span>
+                    {% else %}
+                        <span class="text-red-400">Inactive</span>
+                    {% endif %}
+                </dd>
+                <dt class="text-gray-400">Member Since</dt>
+                <dd>{{ user.date_joined|date:"M d, Y" }}</dd>
+            </dl>
+        </div>
+
+        <!-- Portfolio Summary -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Portfolio Summary</h2>
+            <dl class="grid grid-cols-2 gap-4">
+                <dt class="text-gray-400">Total Holdings</dt>
+                <dd>{% if portfolio %}{{ portfolio.total_holdings }}{% else %}0{% endif %}</dd>
+                <dt class="text-gray-400">Holdings by Metal</dt>
+                <dd>
+                    {% for metal, amount in portfolio.holdings_by_metal.items %}
+                        <div>{{ metal }}: {{ amount|floatformat:4 }} oz</div>
+                    {% endfor %}
+                </dd>
+            </dl>
+        </div>
+
+        <!-- Vault Allocations -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Vault Allocations</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400">
+                            <th class="pb-4">Vault</th>
+                            <th class="pb-4">Type</th>
+                            <th class="pb-4 text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in vault_allocations %}
+                        <tr class="border-t border-gray-800">
+                            <td class="py-2">{{ allocation.vault.name }}</td>
+                            <td class="py-2">{{ allocation.vault.get_vault_type_display }}</td>
+                            <td class="py-2 text-right">{{ allocation.amount|floatformat:4 }} oz</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Credit Facility -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Credit Facility</h2>
+            {% if credit_facility %}
+            <dl class="grid grid-cols-2 gap-4">
+                <dt class="text-gray-400">Credit Limit</dt>
+                <dd>${{ credit_facility.credit_limit|floatformat:2 }}</dd>
+                <dt class="text-gray-400">Credit Used</dt>
+                <dd>${{ credit_facility.credit_used|floatformat:2 }}</dd>
+                <dt class="text-gray-400">Available Credit</dt>
+                <dd>${{ credit_facility.available_credit|floatformat:2 }}</dd>
+                <dt class="text-gray-400">Interest Rate</dt>
+                <dd>{{ credit_facility.interest_rate }}%</dd>
+            </dl>
+            {% else %}
+            <p class="text-gray-400">No credit facility configured</p>
+            {% endif %}
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="bg-gray-900 rounded-lg p-6 lg:col-span-2">
+            <h2 class="text-lg font-semibold mb-4">Recent Transactions</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400">
+                            <th class="pb-4">Date</th>
+                            <th class="pb-4">Type</th>
+                            <th class="pb-4">Description</th>
+                            <th class="pb-4 text-right">Amount</th>
+                            <th class="pb-4 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in recent_transactions %}
+                        <tr class="border-t border-gray-800">
+                            <td class="py-2">{{ tx.created_at|date:"M d, Y H:i" }}</td>
+                            <td class="py-2">{{ tx.get_type_display }}</td>
+                            <td class="py-2">{{ tx.description }}</td>
+                            <td class="py-2 text-right">{{ tx.amount|floatformat:4 }} oz</td>
+                            <td class="py-2 text-right">
+                                <span class="px-2 py-1 text-xs rounded
+                                    {% if tx.status == 'COMPLETED' %}bg-green-500/20 text-green-400
+                                    {% elif tx.status == 'PENDING' %}bg-yellow-500/20 text-yellow-400
+                                    {% else %}bg-red-500/20 text-red-400{% endif %}">
+                                    {{ tx.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

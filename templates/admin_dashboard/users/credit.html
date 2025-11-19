@@ -1,0 +1,60 @@
+<!-- templates/admin_dashboard/users/credit.html -->
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Update Credit - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Update Credit Facility</h1>
+        <a href="{% url 'admin_dashboard:user_detail' user.id %}" class="px-4 py-2 bg-gray-700 text-white rounded">Back to User</a>
+    </div>
+
+    <div class="max-w-xl mx-auto">
+        <div class="bg-gray-900 rounded-lg p-6">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-400 mb-1">User</label>
+                        <p class="text-lg">{{ user.username }}</p>
+                    </div>
+
+                    <div>
+                        <label for="credit_limit" class="block text-sm font-medium text-gray-400 mb-1">Credit Limit</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-gray-400">$</span>
+                            <input type="number" id="credit_limit" name="credit_limit" step="0.01" required 
+                                class="pl-7 block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3"
+                                value="{{ credit_facility.credit_limit|default:0|floatformat:2 }}">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="credit_used" class="block text-sm font-medium text-gray-400 mb-1">Credit Used</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-gray-400">$</span>
+                            <input type="number" id="credit_used" name="credit_used" step="0.01" required 
+                                class="pl-7 block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3"
+                                value="{{ credit_facility.credit_used|default:0|floatformat:2 }}">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="interest_rate" class="block text-sm font-medium text-gray-400 mb-1">Interest Rate (%)</label>
+                        <input type="number" id="interest_rate" name="interest_rate" step="0.01" required 
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3"
+                            value="{{ credit_facility.interest_rate|default:0|floatformat:2 }}">
+                    </div>
+
+                    <div class="flex justify-end space-x-4 mt-6">
+                        <a href="{% url 'admin_dashboard:user_detail' user.id %}" 
+                            class="px-4 py-2 bg-gray-700 text-white rounded">Cancel</a>
+                        <button type="submit" class="px-4 py-2 bg-amber-500 text-black rounded">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

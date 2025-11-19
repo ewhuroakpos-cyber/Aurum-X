@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Credit History{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Credit History</h1>
+        <a href="{% url 'dashboard:credit' %}" class="px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-600">
+            Back to Credit
+        </a>
+    </div>
+
+    <!-- Credit Facilities -->
+    <div class="bg-gray-900 rounded-lg p-6 mb-8">
+        <h2 class="text-lg font-semibold mb-4">Credit Facilities</h2>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-800">
+                <thead>
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Created</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Credit Limit</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Interest Rate</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Term</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-800">
+                    {% for facility in facilities %}
+                    <tr class="hover:bg-gray-800/50 cursor-pointer" onclick="toggleTransactions('{{ facility.id }}')">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {{ facility.created_at|date:"M d, Y" }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {{ facility.credit_limit|floatformat:2 }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {{ facility.interest_rate|floatformat:1 }}%
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {{ facility.term_months }} months
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs rounded-full
+                                {% if facility.status == 'active' %}bg-green-500/20 text-green-400
+                                {% elif facility.status == 'pending' %}bg-yellow-500/20 text-yellow-400
+                                {% elif facility.status == 'overdue' %}bg-red-500/20 text-red-400
+                                {% else %}bg-gray-500/20 text-gray-400{% endif %}">
+                                {{ facility.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    <!-- Transactions for this facility -->
+                    <tr id="transactions-{{ facility.id }}" class="hidden">
+                        <td colspan="5" class="px-6 py-4 bg-gray-800/50">
+                            <div class="space-y-4">
+                                <h3 class="text-sm font-medium">Transactions</h3>
+
+                                <!-- Inline Make Payment Form -->
+                                {% if facility.status in 'active overdue' %}
+                                <form action="{% url 'dashboard:credit_repay' %}" method="POST" class="flex gap-2 mb-4">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="facility_id" value="{{ facility.id }}">
+                                    <input type="number" name="amount" min="1" max="{{ facility.current_balance }}"
+                                        placeholder="Amount to repay" 
+                                        class="px-3 py-2 rounded-lg bg-gray-700 text-white placeholder-gray-400 w-32">
+                                    <button type="submit"
+                                            class="px-4 py-2 rounded-lg bg-green-500 text-black font-semibold hover:bg-green-600 transition-colors">
+                                        Make Payment
+                                    </button>
+                                    <span class="text-sm text-gray-400 self-center">
+                                        Owed: {{ facility.current_balance|floatformat:2 }}
+                                    </span>
+                                </form>
+                                {% endif %}
+
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-700">
+                                        <thead>
+                                            <tr>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-400">Date</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-400">Type</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-400">Amount</th>
+                                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-400">Balance After</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-700">
+                                            {% for transaction in facility.transactions.all %}
+                                            <tr>
+                                                <td class="px-4 py-2 whitespace-nowrap text-sm">
+                                                    {{ transaction.created_at|date:"M d, Y H:i" }}
+                                                </td>
+                                                <td class="px-4 py-2 whitespace-nowrap text-sm">
+                                                    {{ transaction.get_transaction_type_display }}
+                                                </td>
+                                                <td class="px-4 py-2 whitespace-nowrap text-sm">
+                                                    {{ transaction.amount|floatformat:2 }}
+                                                </td>
+                                                <td class="px-4 py-2 whitespace-nowrap text-sm">
+                                                    {{ transaction.balance_after|floatformat:2 }}
+                                                </td>
+                                            </tr>
+                                            {% empty %}
+                                            <tr>
+                                                <td colspan="4" class="px-4 py-2 text-center text-gray-400">
+                                                    No transactions found for this facility.
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-gray-400">
+                            No credit facilities found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleTransactions(facilityId) {
+    const transactionsRow = document.getElementById(`transactions-${facilityId}`);
+    const allTransactionRows = document.querySelectorAll('[id^="transactions-"]');
+    
+    // Hide all other transaction rows
+    allTransactionRows.forEach(row => {
+        if (row.id !== `transactions-${facilityId}`) {
+            row.classList.add('hidden');
+        }
+    });
+    
+    // Toggle the clicked facility's transactions
+    transactionsRow.classList.toggle('hidden');
+}
+</script>
+{% endblock %}

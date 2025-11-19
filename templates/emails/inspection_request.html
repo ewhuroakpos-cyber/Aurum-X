@@ -1,0 +1,17 @@
+<html>
+<body>
+    <h2>Vault Inspection Request</h2>
+    <p><strong>Investor:</strong> {{ investor_name }}</p>
+    <p><strong>Investor email:</strong> {{ investor_email }}</p>
+    <p><strong>Contact email (preferred):</strong> {{ contact_email }}</p>
+    <p><strong>Vault:</strong> {{ vault_name }}</p>
+    {% if preferred_date %}
+    <p><strong>Preferred date:</strong> {{ preferred_date }}</p>
+    {% endif %}
+    <hr />
+    <p><strong>Notes:</strong></p>
+    <p>{{ notes|linebreaksbr }}</p>
+    <p>--</p>
+    <p>This request was submitted from the AurumX dashboard.</p>
+</body>
+</html>

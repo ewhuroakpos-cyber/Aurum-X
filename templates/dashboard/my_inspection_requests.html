@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="p-6 max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold mb-4">My Inspection Requests</h1>
+
+    <div class="bg-black/30 border border-gray-800 rounded-lg overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-700">
+            <thead class="bg-gray-900">
+                <tr>
+                    <th class="px-4 py-2 text-left text-xs">Created</th>
+                    <th class="px-4 py-2 text-left text-xs">Vault</th>
+                    <th class="px-4 py-2 text-left text-xs">Preferred Date</th>
+                    <th class="px-4 py-2 text-left text-xs">Status</th>
+                    <th class="px-4 py-2 text-left text-xs">Notes</th>
+                </tr>
+            </thead>
+            <tbody class="bg-black">
+                {% for r in requests %}
+                <tr class="border-t border-gray-800">
+                    <td class="px-4 py-3 text-sm">{{ r.created_at }}</td>
+                    <td class="px-4 py-3 text-sm">{{ r.vault.name }}</td>
+                    <td class="px-4 py-3 text-sm">{% if r.preferred_date %}{{ r.preferred_date }}{% else %}--{% endif %}</td>
+                    <td class="px-4 py-3 text-sm">{{ r.status }}</td>
+                    <td class="px-4 py-3 text-sm">{{ r.notes|linebreaksbr }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="p-6 text-center text-sm text-gray-400">You have not submitted any inspection requests.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

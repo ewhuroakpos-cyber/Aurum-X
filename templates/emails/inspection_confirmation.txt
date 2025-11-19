@@ -1,0 +1,10 @@
+Hi {{ investor_name }},
+
+Thanks — we've received your inspection request for the vault "{{ vault_name }}".
+
+{% if preferred_date %}Your preferred date: {{ preferred_date }}
+{% endif %}{% if notes %}Your notes: {{ notes }}
+
+{% endif %}Our team will review this request and contact you at this email address with next steps.
+
+— AurumX Team

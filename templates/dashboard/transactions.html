@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Transactions - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold">Transactions</h1>
+            <div class="text-xs text-gray-400 mt-1">Your holding requests and transaction history</div>
+        </div>
+        <a href="{% url 'dashboard:holdings' %}" class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Back to Holdings</a>
+    </div>
+
+    <div class="space-y-4">
+        {% for tx in transactions %}
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm text-gray-300 font-medium">Request #{{ tx.id }} — {{ tx.get_transaction_type_display }} — {{ tx.amount }} oz</div>
+                    <div class="text-xs text-gray-400">{{ tx.created_at }}</div>
+                </div>
+                <div class="text-sm">
+                    <span class="px-2 py-1 rounded-md bg-gray-800 text-gray-200">{{ tx.get_status_display }}</span>
+                </div>
+            </div>
+            <div class="mt-3 text-xs text-gray-300">Price: ${{ tx.price_per_ounce }} / oz — Total: ${{ tx.total_value }}</div>
+            <div class="mt-2 text-xs">
+                <strong>Vault:</strong> {{ tx.destination_vault }}
+            </div>
+            {% if tx.documents.all %}
+            <div class="mt-3">
+                <strong>Proofs:</strong>
+                <ul class="list-disc list-inside text-xs">
+                    {% for doc in tx.documents.all %}
+                    <li><a class="text-amber-300" href="{{ doc.file.url }}" target="_blank">{{ doc.title }}</a> — {{ doc.document_type }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 text-sm text-gray-300">You have no transactions yet.</div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

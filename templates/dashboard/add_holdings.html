@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Holdings - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold">Add Holdings</h1>
+            <div class="text-xs text-gray-400 mt-1">Buy gold and allocate to a vault</div>
+        </div>
+        <a href="{% url 'dashboard:holdings' %}" class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Back to Holdings</a>
+    </div>
+
+    {% if error %}
+    <div class="p-3 rounded-md bg-red-500/10 border border-red-500/20 text-red-300 text-sm mb-4">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="text-xs text-gray-400">Vault</label>
+                <select name="vault_id" class="w-full p-3 rounded-md bg-black/20 border border-gray-700 text-sm" required>
+                    {% for v in vaults %}
+                    <option value="{{ v.id }}">{{ v.name }} — {{ v.location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="text-xs text-gray-400">Amount (oz)</label>
+                <input name="amount_oz" id="amount_oz" type="number" step="0.00000001" min="0" 
+                    class="w-full p-3 rounded-md bg-black/20 border border-gray-700 text-sm" 
+                    oninput="updateTotalPrice()" required />
+                <div id="total_price" class="text-sm text-amber-300 mt-2"></div>
+            </div>
+            <script>
+                const currentPrice = {{ current_price|safe }};
+                function updateTotalPrice() {
+                    const amount = document.getElementById('amount_oz').value;
+                    const total = amount * currentPrice;
+                    if (!isNaN(total) && total > 0) {
+                        document.getElementById('total_price').textContent = 
+                            `Total to pay: $${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                    } else {
+                        document.getElementById('total_price').textContent = '';
+                    }
+                }
+            </script>
+            <div>
+                <label class="text-xs text-gray-400">Proof of Payment</label>
+                <input name="proof" type="file" accept="image/*,application/pdf" class="w-full p-3 rounded-md bg-black/20 border border-gray-700 text-sm" required />
+                <div class="text-xs text-gray-500 mt-1">Upload receipt or bank transfer proof. Required for quicker verification.</div>
+            </div>
+            <div>
+                <label class="text-xs text-gray-400">Payment Method</label>
+                <select name="payment_method" class="w-full p-3 rounded-md bg-black/20 border border-gray-700 text-sm">
+                    <option value="wire_transfer">Wire Transfer</option>
+                    <option value="ach">ACH Transfer</option>
+                    <option value="credit_card">Credit Card</option>
+                    <option value="crypto">Cryptocurrency</option>
+                    <option value="check">Check</option>
+                </select>
+            </div>
+            <!-- Payment Details Section -->
+            <div id="payment_details" class="mt-4 p-4 rounded-md bg-black/20 border border-gray-700 hidden">
+                <h3 class="font-semibold mb-2 text-amber-300">Payment Details</h3>
+                <div id="details_content" class="text-sm text-gray-300"></div>
+            </div>
+
+            <script>
+                const paymentSelect = document.querySelector("select[name='payment_method']");
+                const detailsBox = document.getElementById("payment_details");
+                const contentBox = document.getElementById("details_content");
+
+                const BANK_DETAILS = `
+                    <div class="space-y-1">
+                        <div><span class="font-semibold">Bank Name:</span> Zenith Bank</div>
+                        <div><span class="font-semibold">Account Name:</span> AurumX Holdings Ltd</div>
+                        <div><span class="font-semibold">Account Number:</span> 1234567890</div>
+                        <div class="text-xs text-gray-500 mt-2">Transfer must match the name on your account.</div>
+                    </div>
+                `;
+
+                const CRYPTO_DETAILS = `
+                    <div class="space-y-1">
+                        <div><span class="font-semibold">BTC (TRC20):</span> bc1qr9hu60edq7s38rln6pfytpd6s5dakdwvgm2l24</div>
+                        <div class="text-xs text-gray-500 mt-2">Send only BTC. Network fees apply.</div>
+                    </div>
+                `;
+
+                paymentSelect.addEventListener("change", () => {
+                    const method = paymentSelect.value;
+
+                    if (["wire_transfer", "ach", "check"].includes(method)) {
+                        detailsBox.classList.remove("hidden");
+                        contentBox.innerHTML = BANK_DETAILS;
+                    } 
+                    else if (method === "crypto") {
+                        detailsBox.classList.remove("hidden");
+                        contentBox.innerHTML = CRYPTO_DETAILS;
+                    } 
+                    else {
+                        detailsBox.classList.add("hidden");
+                        contentBox.innerHTML = "";
+                    }
+                });
+            </script>
+
+        </div>
+
+        <div>
+            <label class="text-xs text-gray-400">Notes</label>
+            <textarea name="notes" class="w-full p-3 rounded-md bg-black/20 border border-gray-700 text-sm" rows="3" placeholder="Optional notes..."></textarea>
+        </div>
+
+        <div class="flex gap-3">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Add Holdings</button>
+            <a href="{% url 'dashboard:holdings' %}" class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+

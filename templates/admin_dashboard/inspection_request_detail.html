@@ -1,0 +1,90 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block content %}
+<div class="p-6 max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold mb-4">Inspection Request Detail</h1>
+
+    <div class="bg-black/30 border border-gray-800 rounded-lg p-4 mb-4">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <h3 class="font-semibold">Vault</h3>
+                <div>{{ request_obj.vault.name }}</div>
+                <h3 class="font-semibold mt-2">Investor</h3>
+                <div>{% if request_obj.investor %}{{ request_obj.investor.name }} ({{ request_obj.investor.email }}){% else %}--{% endif %}</div>
+            </div>
+            <div>
+                <h3 class="font-semibold">Contact Email</h3>
+                <div>{{ request_obj.contact_email }}</div>
+                <h3 class="font-semibold mt-2">Preferred Date</h3>
+                <div>{% if request_obj.preferred_date %}{{ request_obj.preferred_date }}{% else %}--{% endif %}</div>
+            </div>
+        </div>
+
+        <h3 class="font-semibold mt-4">Notes</h3>
+        <div class="whitespace-pre-wrap">{{ request_obj.notes }}</div>
+
+        <h3 class="font-semibold mt-4">Status</h3>
+        <div>{{ request_obj.status }}</div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6">
+        <div>
+            <h2 class="text-lg font-semibold mb-2">Internal Comments</h2>
+            <div class="space-y-3">
+                {% for c in comments %}
+                <div class="bg-black/20 border border-gray-700 p-3 rounded">
+                    <div class="text-xs text-gray-400">{{ c.created_at }} — {{ c.author.get_full_name|default:c.author.username if c.author else 'System' }}</div>
+                    <div class="mt-2">{{ c.comment|linebreaksbr }}</div>
+                </div>
+                {% empty %}
+                <div class="text-sm text-gray-400">No internal comments yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <h2 class="text-lg font-semibold mb-2">Audit Log</h2>
+            <div class="space-y-2">
+                {% for a in audits %}
+                <div class="bg-black/20 border border-gray-700 p-2 rounded text-sm">
+                    <div class="text-xs text-gray-400">{{ a.timestamp }} — {{ a.changed_by.get_full_name|default:a.changed_by.username if a.changed_by else 'System' }}</div>
+                    <div class="mt-1">{{ a.old_status }} → {{ a.new_status }}</div>
+                    {% if a.note %}<div class="mt-1 text-gray-300">{{ a.note }}</div>{% endif %}
+                </div>
+                {% empty %}
+                <div class="text-sm text-gray-400">No audit entries.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 bg-black/30 border border-gray-800 rounded-lg p-4">
+        <h3 class="font-semibold mb-2">Add Internal Note / Attachment</h3>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <textarea name="comment" rows="4" class="w-full bg-gray-900 border border-gray-700 p-2 rounded text-sm" placeholder="Add a private note for other admins"></textarea>
+            <div class="mt-2">
+                <input type="file" name="attachment" />
+            </div>
+            <div class="mt-3">
+                <button class="px-3 py-2 bg-amber-300 text-black rounded">Save</button>
+                <a href="{% url 'admin_dashboard:inspection_requests' %}" class="ml-2 text-sm text-gray-400">Back</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="mt-6">
+        <h3 class="font-semibold">Attachments</h3>
+        <div class="space-y-2 mt-2">
+            {% for f in attachments %}
+            <div class="text-sm">
+                <a href="{{ f.file.url }}" class="text-amber-300">{{ f.file.name|basename }}</a>
+                <span class="text-xs text-gray-400"> — uploaded {{ f.uploaded_at }}</span>
+            </div>
+            {% empty %}
+            <div class="text-sm text-gray-400">No attachments</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

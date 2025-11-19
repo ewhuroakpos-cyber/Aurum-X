@@ -1,0 +1,496 @@
+{% extends 'admin_dashboard/base.html' %}
+{% load static %}
+{% load admin_filters %}
+{% load humanize %}
+
+{% block title %}Analytics & Reports - AurumX Admin{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<header class="bg-gray-800 border-b border-gray-700 p-4 flex items-center justify-between">
+    <div>
+        <h1 class="text-2xl font-bold">Analytics & Reports</h1>
+        <p class="text-gray-400">Comprehensive business intelligence and data analytics dashboard</p>
+    </div>
+    <div class="flex items-center space-x-4">
+        <button class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors">
+            Export Data
+        </button>
+        <button class="px-4 py-2 bg-amber-500 text-black rounded-lg hover:bg-amber-600 transition-colors">
+            Generate Report
+        </button>
+    </div>
+</header>
+
+<!-- Key Metrics -->
+<div class="p-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Total Revenue</p>
+                <h3 class="text-3xl font-bold mt-2">${{ revenue_data.total_revenue|floatformat:0 }}</h3>
+                <p class="{% if revenue_growth > 0 %}text-green-400{% else %}text-red-400{% endif %} text-sm mt-1">
+                    <i class="fas fa-arrow-{% if revenue_growth > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ revenue_growth|floatformat:1 }}% from last month
+                </p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center">
+                <i class="fas fa-dollar-sign text-green-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Active Users</p>
+                <h3 class="text-3xl font-bold mt-2">{{ user_metrics.active_users }}</h3>
+                <p class="{% if user_growth > 0 %}text-green-400{% else %}text-red-400{% endif %} text-sm mt-1">
+                    <i class="fas fa-arrow-{% if user_growth > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ user_growth|floatformat:1 }}% from last month</p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center">
+                <i class="fas fa-users text-blue-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Transaction Volume</p>
+                <h3 class="text-3xl font-bold mt-2">${{ tx_metrics.total_volume|floatformat:0 }}</h3>
+                <p class="{% if tx_metrics.volume_growth > 0 %}text-green-400{% else %}text-red-400{% endif %} text-sm mt-1">
+                    <i class="fas fa-arrow-{% if tx_metrics.volume_growth > 0 %}up{% else %}down{% endif %}"></i>
+                    {{ tx_metrics.volume_growth|floatformat:1 }}% from last month
+                </p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center">
+                <i class="fas fa-chart-line text-purple-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="stat-card card p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-gray-400">Success Rate</p>
+                <h3 class="text-3xl font-bold mt-2">{{ tx_metrics.success_rate|floatformat:1 }}%</h3>
+                <p class="text-blue-400 text-sm mt-1">
+                    <i class="fas fa-check-circle"></i>
+                    {{ tx_metrics.successful_transactions }} completed
+                </p>
+            </div>
+            <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center">
+                <i class="fas fa-percentage text-amber-400 text-xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Revenue Trends -->
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">Revenue Trends</h3>
+            <div class="flex space-x-2">
+                <button class="px-3 py-1 bg-amber-500 text-black rounded text-sm">7D</button>
+                <button class="px-3 py-1 bg-gray-700 text-white rounded text-sm">30D</button>
+                <button class="px-3 py-1 bg-gray-700 text-white rounded text-sm">90D</button>
+            </div>
+        </div>
+        <div class="h-64">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- User Growth -->
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold">User Growth</h3>
+            <div class="flex space-x-2">
+                <button class="px-3 py-1 bg-amber-500 text-black rounded text-sm">7D</button>
+                <button class="px-3 py-1 bg-gray-700 text-white rounded text-sm">30D</button>
+                <button class="px-3 py-1 bg-gray-700 text-white rounded text-sm">90D</button>
+            </div>
+        </div>
+        <div class="h-64">
+            <canvas id="userGrowthChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Transaction Analytics -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Transaction Analytics</h3>
+        <div class="space-y-4">
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Total Transactions</p>
+                    <p class="text-xl font-bold">1,247</p>
+                </div>
+                <i class="fas fa-exchange-alt text-blue-400"></i>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Average Transaction</p>
+                    <p class="text-xl font-bold">$36,542</p>
+                </div>
+                <i class="fas fa-calculator text-green-400"></i>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Success Rate</p>
+                    <p class="text-xl font-bold">98.5%</p>
+                </div>
+                <i class="fas fa-check-circle text-green-400"></i>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Fraud Rate</p>
+                    <p class="text-xl font-bold">0.2%</p>
+                </div>
+                <i class="fas fa-shield-alt text-red-400"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Geographic Distribution</h3>
+        <div class="space-y-4">
+            {% for region, count in geographic_distribution.items %}
+            <div class="flex items-center justify-between">
+                <span class="text-sm">{{ region }}</span>
+                <div class="flex items-center">
+                        <div class="w-20 bg-gray-700 rounded-full h-2 mr-2">
+                        <div class="bg-amber-400 h-2 rounded-full" data-pct="{{ percentage|floatformat:1 }}"></div>
+                    </div>
+                    <span class="text-sm font-medium">{{ count }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="flex items-center justify-between">
+                <span class="text-sm">North America</span>
+                <div class="flex items-center">
+                    <div class="w-20 bg-gray-700 rounded-full h-2 mr-2">
+                        <div class="bg-amber-400 h-2 rounded-full" style="width: 45%"></div>
+                    </div>
+                    <span class="text-sm font-medium">1,234</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm">Europe</span>
+                <div class="flex items-center">
+                    <div class="w-20 bg-gray-700 rounded-full h-2 mr-2">
+                        <div class="bg-amber-400 h-2 rounded-full" style="width: 35%"></div>
+                    </div>
+                    <span class="text-sm font-medium">856</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm">Asia</span>
+                <div class="flex items-center">
+                    <div class="w-20 bg-gray-700 rounded-full h-2 mr-2">
+                        <div class="bg-amber-400 h-2 rounded-full" style="width: 15%"></div>
+                    </div>
+                    <span class="text-sm font-medium">298</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between">
+                <span class="text-sm">Other</span>
+                <div class="flex items-center">
+                    <div class="w-20 bg-gray-700 rounded-full h-2 mr-2">
+                        <div class="bg-amber-400 h-2 rounded-full" style="width: 5%"></div>
+                    </div>
+                    <span class="text-sm font-medium">160</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Performance Metrics</h3>
+        <div class="space-y-4">
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Page Load Time</p>
+                    <p class="text-xl font-bold">1.2s</p>
+                </div>
+                <i class="fas fa-tachometer-alt text-green-400"></i>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">API Response Time</p>
+                    <p class="text-xl font-bold">245ms</p>
+                </div>
+                <i class="fas fa-bolt text-blue-400"></i>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">System Uptime</p>
+                    <p class="text-xl font-bold">99.97%</p>
+                </div>
+                <i class="fas fa-server text-green-400"></i>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Error Rate</p>
+                    <p class="text-xl font-bold">0.03%</p>
+                </div>
+                <i class="fas fa-exclamation-triangle text-red-400"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Vault Analytics -->
+<div class="p-6">
+    <div class="card p-6">
+        <h3 class="text-lg font-semibold mb-4">Vault Analytics</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Total Capacity -->
+            <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Total Capacity</p>
+                    <p class="text-xl font-bold">{{ vault_metrics.total_capacity|floatformat:2 }} oz</p>
+                </div>
+                <i class="fas fa-warehouse text-blue-400"></i>
+            </div>
+            
+            <!-- Current Holdings -->
+            <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Current Holdings</p>
+                    <p class="text-xl font-bold">{{ vault_metrics.current_holdings|floatformat:2 }} oz</p>
+                </div>
+                <i class="fas fa-box text-amber-400"></i>
+            </div>
+            
+            <!-- Total Vaults -->
+            <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Total Vaults</p>
+                    <p class="text-xl font-bold">{{ vault_metrics.total_vaults }}</p>
+                </div>
+                <i class="fas fa-building text-purple-400"></i>
+            </div>
+            
+            <!-- Insured Vaults -->
+            <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                <div>
+                    <p class="text-gray-400 text-sm">Insured Vaults</p>
+                    <p class="text-xl font-bold">{{ vault_metrics.insured_vaults }}/{{ vault_metrics.total_vaults }}</p>
+                </div>
+                <i class="fas fa-shield-alt text-green-400"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reports Section -->
+<div class="p-6">
+    <div class="card p-6">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold">Reports</h3>
+            <div class="flex items-center space-x-4">
+                <select class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg px-3 py-2">
+                    <option>All Reports</option>
+                    <option>Financial</option>
+                    <option>User Analytics</option>
+                    <option>Security</option>
+                    <option>Operational</option>
+                </select>
+                <button class="px-4 py-2 bg-amber-500 text-black rounded-lg hover:bg-amber-600 transition-colors">
+                    Create Custom Report
+                </button>
+            </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-gray-700">
+                        <th class="text-left py-3 px-4 text-gray-400">Report Name</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Type</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Generated</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Status</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Size</th>
+                        <th class="text-left py-3 px-4 text-gray-400">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-b border-gray-800 hover:bg-gray-800/50">
+                        <td class="py-3 px-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-file-pdf text-red-400 mr-3"></i>
+                                <span class="font-medium">Monthly Financial Report</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs">Financial</span>
+                        </td>
+                        <td class="py-3 px-4 text-gray-400">Aug 31, 2025</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Completed</span>
+                        </td>
+                        <td class="py-3 px-4 text-gray-400">2.4 MB</td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center space-x-2">
+                                <button class="text-blue-400 hover:text-blue-300">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="text-green-400 hover:text-green-300">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-gray-800 hover:bg-gray-800/50">
+                        <td class="py-3 px-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-file-excel text-green-400 mr-3"></i>
+                                <span class="font-medium">User Analytics Report</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 bg-purple-500/20 text-purple-400 rounded-full text-xs">User Analytics</span>
+                        </td>
+                        <td class="py-3 px-4 text-gray-400">Aug 30, 2025</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">Completed</span>
+                        </td>
+                        <td class="py-3 px-4 text-gray-400">1.8 MB</td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center space-x-2">
+                                <button class="text-blue-400 hover:text-blue-300">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="text-green-400 hover:text-green-300">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="border-b border-gray-800 hover:bg-gray-800/50">
+                        <td class="py-3 px-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-file-pdf text-red-400 mr-3"></i>
+                                <span class="font-medium">Security Audit Report</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 bg-red-500/20 text-red-400 rounded-full text-xs">Security</span>
+                        </td>
+                        <td class="py-3 px-4 text-gray-400">Aug 29, 2025</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">Generating</span>
+                        </td>
+                        <td class="py-3 px-4 text-gray-400">-</td>
+                        <td class="py-3 px-4">
+                            <div class="flex items-center space-x-2">
+                                <button class="text-gray-400 cursor-not-allowed">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="text-gray-400 cursor-not-allowed">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Revenue Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+            datasets: [{
+                label: 'Revenue ($)',
+                data: [32000000, 35000000, 38000000, 41000000, 39000000, 43000000, 42000000, 45678000],
+                borderColor: '#f59e0b',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#9ca3af'
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#9ca3af' },
+                    grid: { color: '#374151' }
+                },
+                y: {
+                    ticks: { 
+                        color: '#9ca3af',
+                        callback: function(value) {
+                            return '$' + (value / 1000000) + 'M';
+                        }
+                    },
+                    grid: { color: '#374151' }
+                }
+            }
+        }
+    });
+
+    // User Growth Chart
+    const userGrowthCtx = document.getElementById('userGrowthChart').getContext('2d');
+    new Chart(userGrowthCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+            datasets: [{
+                label: 'New Users',
+                data: [120, 180, 220, 280, 320, 380, 450, 520],
+                backgroundColor: '#3b82f6',
+                borderColor: '#2563eb',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#9ca3af'
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#9ca3af' },
+                    grid: { color: '#374151' }
+                },
+                y: {
+                    ticks: { color: '#9ca3af' },
+                    grid: { color: '#374151' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+
+
+
+

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="p-6">
+
+    <h2 class="text-xl font-bold mb-4">Credit Limit</h2>
+
+    <!-- Portfolio data -->
+    <div class="bg-gray-900 p-4 rounded-lg mb-6">
+        <p class="text-gray-300">Portfolio Value (USD):</p>
+        <p class="text-2xl font-semibold text-white">${{ portfolio_value }}</p>
+
+        <p class="text-gray-300 mt-4">Maximum Eligible Credit (70%):</p>
+        <p class="text-2xl font-semibold text-green-400">${{ max_credit|floatformat:2 }}</p>
+    </div>
+
+    <!-- Facility Data -->
+    {% if facility %}
+        <div class="bg-gray-800 p-4 rounded-lg">
+            <h3 class="text-lg font-semibold text-white mb-2">Current Facility</h3>
+
+            <p class="text-gray-300">Status:
+                <span class="font-bold {% if facility.status == 'active' %}text-green-400
+                                        {% elif facility.status == 'pending' %}text-yellow-400
+                                        {% else %}text-red-400{% endif %}">
+                    {{ facility.status|title }}
+                </span>
+            </p>
+
+            <p class="text-gray-300 mt-2">Credit Limit:
+                <span class="text-white font-bold">${{ facility.credit_limit|floatformat:2 }}</span>
+            </p>
+
+            <p class="text-gray-300 mt-2">Current Balance:
+                <span class="text-red-400 font-bold">${{ facility.current_balance|floatformat:2 }}</span>
+            </p>
+
+            <p class="text-gray-300 mt-2">Available Credit:
+                <span class="text-green-400 font-bold">${{ facility.available_credit|floatformat:2 }}</span>
+            </p>
+
+            <a href="{% url 'dashboard:credit' %}" 
+               class="block mt-4 bg-blue-600 hover:bg-blue-700 text-center py-2 rounded text-white">
+                Manage Credit Facility
+            </a>
+        </div>
+
+    {% else %}
+        <div class="bg-gray-800 p-4 rounded-lg text-center">
+            <p class="text-gray-300 mb-4">You currently have no credit facility.</p>
+            <a href="{% url 'dashboard:credit_apply' %}" 
+               class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded text-white inline-block">
+                Apply for Credit
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

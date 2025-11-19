@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vaults - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<!-- Vaults Section -->
+<section id="vaults-section" class="dashboard-section">
+    <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl font-extrabold">Vault Locations</h1>
+            <div class="text-xs text-gray-400 mt-1">Global vault network and storage facilities</div>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="{% url 'dashboard:vault_map' %}" class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">View Map</a>
+            <a href="{% url 'dashboard:request_inspection' %}" class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Request Inspection</a>
+        </div>
+    </div>
+
+    <!-- Vault Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-400/20 flex items-center justify-center text-lg">🌍</div>
+                <div>
+                    <div class="text-xs text-gray-400">Total Vaults</div>
+                    <div class="text-lg font-semibold">{{ total_vaults }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-green-400/20 flex items-center justify-center text-lg">🔒</div>
+                <div>
+                    <div class="text-xs text-gray-400">Security Rating</div>
+                    <div class="text-lg font-semibold text-green-400">A+</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-amber-400/20 flex items-center justify-center text-lg">📊</div>
+                <div>
+                    <div class="text-xs text-gray-400">Capacity Used</div>
+                    <div class="text-lg font-semibold">{{ avg_utilization|floatformat:1 }}%</div>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 rounded-lg bg-white/5 border border-gray-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-purple-400/20 flex items-center justify-center text-lg">✅</div>
+                <div>
+                    <div class="text-xs text-gray-400">Last Audit</div>
+                    <div class="text-lg font-semibold">Aug 15</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vault Locations Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        {% for card in vault_cards %}
+        {% with vault=card.vault allocation=card.allocation %}
+        <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-xl">{{ vault.country|default:vault.location|slice:":2" }}</div>
+                    <div>
+                        <div class="font-semibold text-lg">{{ vault.name }}</div>
+                        <div class="text-xs text-gray-400">{{ vault.location }}, {{ vault.country }}</div>
+                    </div>
+                </div>
+                <div class="text-xs text-green-400 bg-green-400/10 px-2 py-1 rounded">{% if vault.is_active %}Operational{% else %}Inactive{% endif %}</div>
+            </div>
+
+            <div class="space-y-3 mb-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Your Holdings</span>
+                    <span class="font-semibold">{{ allocation.amount|default:"0" }} oz</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Total Capacity</span>
+                    <span class="font-semibold">{{ vault.total_capacity }} oz</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Utilization</span>
+                    <span class="font-semibold">{{ vault.utilization_percentage|floatformat:0 }}%</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Storage Fee</span>
+                    <span class="font-semibold">${{ vault.monthly_storage_fee_per_ounce }}/oz/month</span>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <a href="{% url 'dashboard:vault_details' vault.id %}" class="flex-1 px-3 py-2 rounded-md border border-gray-700 hover:bg-white/5 transition-colors text-xs text-center">View Details</a>
+                <a href="{% url 'dashboard:transfer_holdings' %}?vault={{ vault.id }}" class="px-3 py-2 rounded-md bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors text-xs">Transfer</a>
+            </div>
+        </div>
+        {% endwith %}
+        {% empty %}
+        <div class="p-6 rounded-2xl border border-gray-800 bg-black/30">No vaults found.</div>
+        {% endfor %}
+    </div>
+
+    <!-- Vault Analytics and Actions -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Vault Performance -->
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="text-sm text-gray-300 mb-3">Vault Performance</div>
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Average Response Time</span>
+                    <span class="text-sm font-semibold text-green-400">2.3s</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Uptime</span>
+                    <span class="text-sm font-semibold text-green-400">99.97%</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Security Score</span>
+                    <span class="text-sm font-semibold text-green-400">A+</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-gray-400">Last Inspection</span>
+                    <span class="text-sm font-semibold">Aug 15, 2025</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="p-4 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+            <div class="text-sm text-gray-300 mb-3">Quick Actions</div>
+            <div class="space-y-3">
+                <a href="{% url 'dashboard:request_inspection' %}" class="w-full inline-block text-center px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">Request Vault Inspection</a>
+                <button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">Transfer Between Vaults</button>
+                <button class="w-full px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors text-sm">View Vault Map</button>
+                <button class="w-full px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors text-sm">Emergency Contact</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+
+
+
+

@@ -1,0 +1,193 @@
+{% extends 'authentication/base.html' %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl w-full space-y-8">
+        <!-- Header -->
+        <div class="text-center">
+            <div class="w-16 h-16 rounded-lg bg-amber-400 flex items-center justify-center font-bold text-black text-2xl mx-auto mb-4">
+                Au
+            </div>
+            <h1 class="text-3xl font-bold">Verify Your Account</h1>
+            <p class="text-gray-400 mt-2">Complete your identity verification to access your AurumX account</p>
+        </div>
+
+        <!-- Membership Info -->
+        <div class="bg-gray-900/50 rounded-lg p-6 border border-gray-800">
+            <h3 class="text-lg font-semibold mb-4">Your Membership Selection</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <div class="text-sm text-gray-400">Membership Tier</div>
+                    <div class="font-semibold">{{ membership_tier|title }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-400">Initial Investment</div>
+                    <div class="font-semibold">${{ investment_amount }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Verification Steps -->
+        <div class="space-y-6">
+            <h3 class="text-lg font-semibold">Verification Steps</h3>
+            
+            <!-- Step 1: Identity Verification -->
+            <div class="bg-gray-900/50 rounded-lg p-6 border border-gray-800">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-amber-400 text-black flex items-center justify-center font-bold text-sm mr-3">
+                            1
+                        </div>
+                        <h4 class="font-semibold">Identity Verification</h4>
+                    </div>
+                    <span class="px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">Pending</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-4">
+                    Upload a clear photo of your government-issued ID (passport, driver's license, or national ID).
+                </p>
+                <div class="space-y-3">
+                    <input type="file" accept="image/*" class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-amber-400 file:text-black hover:file:bg-amber-300">
+                    <div class="text-xs text-gray-500">
+                        Supported formats: JPG, PNG, PDF (max 10MB)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Address Verification -->
+            <div class="bg-gray-900/50 rounded-lg p-6 border border-gray-800">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-gray-600 text-white flex items-center justify-center font-bold text-sm mr-3">
+                            2
+                        </div>
+                        <h4 class="font-semibold">Address Verification</h4>
+                    </div>
+                    <span class="px-3 py-1 bg-gray-500/20 text-gray-400 rounded-full text-xs">Locked</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-4">
+                    Provide a utility bill or bank statement from the last 3 months showing your current address.
+                </p>
+                <div class="space-y-3">
+                    <input type="file" accept="image/*,.pdf" disabled class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-gray-600 file:text-gray-300">
+                    <div class="text-xs text-gray-500">
+                        Complete identity verification to unlock this step
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Source of Funds -->
+            <div class="bg-gray-900/50 rounded-lg p-6 border border-gray-800">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 rounded-full bg-gray-600 text-white flex items-center justify-center font-bold text-sm mr-3">
+                            3
+                        </div>
+                        <h4 class="font-semibold">Source of Funds</h4>
+                    </div>
+                    <span class="px-3 py-1 bg-gray-500/20 text-gray-400 rounded-full text-xs">Locked</span>
+                </div>
+                <p class="text-sm text-gray-400 mb-4">
+                    Provide documentation showing the source of your investment funds (bank statements, salary slips, etc.).
+                </p>
+                <div class="space-y-3">
+                    <input type="file" accept="image/*,.pdf" disabled class="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-gray-600 file:text-gray-300">
+                    <div class="text-xs text-gray-500">
+                        Complete previous steps to unlock this step
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Information -->
+        <div class="bg-gray-900/50 rounded-lg p-6 border border-gray-800">
+            <h3 class="text-lg font-semibold mb-4">Additional Information</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Date of Birth</label>
+                    <input type="date" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">Country of Residence</label>
+                    <select class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="">Select Country</option>
+                        <option value="US">United States</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="CH">Switzerland</option>
+                        <option value="SG">Singapore</option>
+                        <option value="AE">United Arab Emirates</option>
+                        <option value="CA">Canada</option>
+                        <option value="AU">Australia</option>
+                        <option value="DE">Germany</option>
+                        <option value="FR">France</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Occupation</label>
+                <input type="text" class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-amber-500" placeholder="Your current occupation">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-300 mb-2">Investment Experience</label>
+                <select class="w-full px-4 py-3 rounded-lg bg-gray-800 border border-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Select Experience Level</option>
+                    <option value="beginner">Beginner (0-2 years)</option>
+                    <option value="intermediate">Intermediate (2-5 years)</option>
+                    <option value="advanced">Advanced (5-10 years)</option>
+                    <option value="expert">Expert (10+ years)</option>
+                </select>
+            </div>
+
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                    <input id="kyc-consent" name="kyc-consent" type="checkbox" required class="focus:ring-amber-500 h-4 w-4 text-amber-600 border-gray-300 rounded">
+                </div>
+                <div class="ml-3 text-sm">
+                    <label for="kyc-consent" class="text-gray-300">
+                        I consent to the collection and processing of my personal data for KYC/AML purposes in accordance with the 
+                        <a href="#" class="text-amber-400 hover:text-amber-300">Privacy Policy</a>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-4">
+            <a href="{% url 'authentication:membership_selection' %}" class="flex-1 px-6 py-3 border border-gray-700 rounded-lg text-center hover:bg-gray-800 transition-colors">
+                Back
+            </a>
+            <button type="button" class="flex-1 bg-amber-400 text-black px-6 py-3 rounded-lg font-semibold hover:bg-amber-300 transition-colors">
+                Save & Continue Later
+            </button>
+            <a href="{% url 'authentication:complete_registration' %}" class="flex-1 bg-green-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-600 transition-colors text-center">
+                Complete Verification
+            </a>
+        </div>
+
+        <!-- Help Section -->
+        <div class="bg-blue-500/10 border border-blue-500/20 rounded-lg p-6">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-blue-400">Need Help with Verification?</h3>
+                    <p class="text-xs text-gray-400 mt-1">
+                        Our compliance team is here to help. Verification typically takes 1-3 business days. 
+                        <a href="{% url 'website:contact' %}" class="text-blue-400 hover:text-blue-300">Contact support</a> if you have any questions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

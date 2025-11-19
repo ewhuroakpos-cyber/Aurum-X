@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ vault.name }} Details - AurumX Dashboard{% endblock %}
+
+{% block content %}
+<!-- Vault Details Section -->
+<section id="vault-details-section" class="dashboard-section">
+    <div class="flex items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-xl bg-white/5 flex items-center justify-center text-2xl">
+                {{ vault.country|slice:":2" }}
+            </div>
+            <div>
+                <h1 class="text-2xl font-extrabold">{{ vault.name }}</h1>
+                <div class="text-xs text-gray-400 mt-1">{{ vault.location }}, {{ vault.country }}</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.history.back()" class="px-4 py-2 rounded-lg border border-gray-700 hover:bg-white/5 transition-colors">Back</button>
+            <a href="{% url 'dashboard:transfer_holdings' %}?vault={{ vault.id }}" class="px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Transfer Holdings</a>
+        </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Info -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Holdings & Capacity -->
+            <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Holdings & Capacity</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Your Holdings</span>
+                            <span class="font-semibold">{{ allocation.amount|default:"0" }} oz</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Total Capacity</span>
+                            <span class="font-semibold">{{ vault.total_capacity }} oz</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Available Space</span>
+                            <span class="font-semibold">{{ vault.available_capacity }} oz</span>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Current Utilization</span>
+                            <span class="font-semibold">{{ vault.utilization_percentage|floatformat:1 }}%</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Storage Fee</span>
+                            <span class="font-semibold">${{ vault.monthly_storage_fee_per_ounce }}/oz/month</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-400">Insurance Coverage</span>
+                            <span class="font-semibold text-green-400">Full Coverage</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historical Data -->
+            <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Historical Utilization</div>
+                <div class="h-64">
+                    <canvas id="utilizationChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Security Features -->
+            <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Security Features</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {% for feature in security_features %}
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-green-400/20 flex items-center justify-center text-green-400">✓</div>
+                        <div class="text-sm">{{ feature.name }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Recent Audits -->
+            <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Recent Audits</div>
+                <div class="space-y-3">
+                    {% for audit in recent_audits %}
+                    <div class="p-3 rounded-lg bg-white/5 border border-gray-700">
+                        <div class="flex items-center justify-between mb-1">
+                            <div class="text-sm">{{ audit.performed_at|date:"M d, Y" }}</div>
+                            <div class="text-xs {% if audit.status == 'passed' %}text-green-400{% else %}text-amber-400{% endif %}">
+                                {{ audit.status|title }}
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-400">{{ audit.auditor }}</div>
+                    </div>
+                    {% empty %}
+                    <div class="text-sm text-gray-400">No recent audits</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Request Inspection -->
+            <div class="p-6 rounded-2xl border border-gray-800 bg-black/30 card-hover">
+                <div class="text-sm text-gray-300 mb-4">Request Inspection</div>
+                <form action="{% url 'dashboard:request_inspection' %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="vault_id" value="{{ vault.id }}">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block">Preferred Date</label>
+                            <input type="date" name="preferred_date" required min="{{ now|date:'Y-m-d' }}" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm">
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-400 mb-2 block">Notes (Optional)</label>
+                            <textarea name="notes" rows="3" class="w-full p-3 rounded-lg bg-black/20 border border-gray-700 text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="w-full px-4 py-2 rounded-lg bg-amber-300 text-black font-semibold hover:bg-amber-400 transition-colors">Request Inspection</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Initialize utilization chart
+    const ctx = document.getElementById('utilizationChart').getContext('2d');
+    const data = JSON.parse('{{ historical_data|escapejs }}');
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.map(d => d.date),
+            datasets: [{
+                label: 'Utilization %',
+                data: data.map(d => d.utilization),
+                borderColor: '#fcd34d',
+                backgroundColor: 'rgba(252, 211, 77, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: value => value + '%'
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

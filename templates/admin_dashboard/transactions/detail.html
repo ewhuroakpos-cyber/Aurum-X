@@ -1,0 +1,93 @@
+<!-- templates/admin_dashboard/transactions/detail.html -->
+{% extends "admin/base.html" %}
+
+{% block title %}Transaction Details{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Transaction Details</h1>
+        <a href="{% url 'admin_dashboard:transactions' %}" class="px-4 py-2 bg-gray-700 text-white rounded">Back to Transactions</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Transaction Info -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Transaction Information</h2>
+            <dl class="grid grid-cols-2 gap-4">
+                <dt class="text-gray-400">Transaction ID</dt>
+                <dd class="font-mono">#{{ transaction.id }}</dd>
+                
+                <dt class="text-gray-400">Type</dt>
+                <dd>{{ transaction.get_type_display }}</dd>
+                
+                <dt class="text-gray-400">Amount</dt>
+                <dd>{{ transaction.amount|floatformat:8 }} oz</dd>
+                
+                <dt class="text-gray-400">Status</dt>
+                <dd>
+                    <span class="px-2 py-1 text-sm rounded
+                        {% if transaction.status == 'COMPLETED' %}bg-green-500/20 text-green-400
+                        {% elif transaction.status == 'PENDING' %}bg-yellow-500/20 text-yellow-400
+                        {% else %}bg-red-500/20 text-red-400{% endif %}">
+                        {{ transaction.get_status_display }}
+                    </span>
+                </dd>
+                
+                <dt class="text-gray-400">Created</dt>
+                <dd>{{ transaction.created_at|date:"M d, Y H:i:s" }}</dd>
+                
+                {% if transaction.completed_at %}
+                <dt class="text-gray-400">Completed</dt>
+                <dd>{{ transaction.completed_at|date:"M d, Y H:i:s" }}</dd>
+                {% endif %}
+            </dl>
+        </div>
+
+        <!-- Investor Info -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Investor Information</h2>
+            <dl class="grid grid-cols-2 gap-4">
+                <dt class="text-gray-400">Investor</dt>
+                <dd>
+                    <a href="{% url 'admin_dashboard:user_detail' transaction.investor.user.id %}" 
+                        class="text-amber-400 hover:text-amber-300">
+                        {{ transaction.investor.user.username }}
+                    </a>
+                </dd>
+                
+                <dt class="text-gray-400">Email</dt>
+                <dd>{{ transaction.investor.user.email }}</dd>
+                
+                <dt class="text-gray-400">Portfolio ID</dt>
+                <dd class="font-mono">#{{ transaction.portfolio.id }}</dd>
+            </dl>
+        </div>
+
+        <!-- Transaction Details -->
+        <div class="bg-gray-900 rounded-lg p-6 lg:col-span-2">
+            <h2 class="text-lg font-semibold mb-4">Additional Details</h2>
+            {% if transaction.description %}
+            <div class="mb-4">
+                <h3 class="text-sm font-medium text-gray-400 mb-1">Description</h3>
+                <p>{{ transaction.description }}</p>
+            </div>
+            {% endif %}
+            
+            {% if transaction.notes %}
+            <div class="mb-4">
+                <h3 class="text-sm font-medium text-gray-400 mb-1">Notes</h3>
+                <p>{{ transaction.notes }}</p>
+            </div>
+            {% endif %}
+            
+            {% if transaction.metadata %}
+            <div>
+                <h3 class="text-sm font-medium text-gray-400 mb-1">Metadata</h3>
+                <pre class="bg-gray-800 p-4 rounded-lg overflow-x-auto">{{ transaction.metadata|pprint }}</pre>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

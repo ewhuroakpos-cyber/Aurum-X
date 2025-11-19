@@ -1,0 +1,31 @@
+{% extends 'website/base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold mb-6">Technology</h1>
+        <p class="text-gray-400 max-w-2xl mx-auto">
+            Built on cutting-edge blockchain technology for maximum security and transparency.
+        </p>
+    </div>
+    
+    <div class="max-w-3xl mx-auto">
+        <div class="bg-gray-900/50 rounded-2xl p-8">
+            <h2 class="text-2xl font-bold mb-4">Technology Overview</h2>
+            <p class="text-gray-400 mb-6">
+                Learn about our blockchain infrastructure, smart contracts, and security protocols.
+            </p>
+            <ul class="text-left list-disc list-inside space-y-2">
+                {% for f in features %}
+                <li class="text-gray-300">{{ f }}</li>
+                {% endfor %}
+            </ul>
+            <p class="mt-6 text-sm text-gray-500">A technical deep-dive is coming soon — contact us for enterprise-level documentation.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

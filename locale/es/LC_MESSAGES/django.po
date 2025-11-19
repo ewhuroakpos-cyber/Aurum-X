@@ -1,0 +1,133 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: AurumX\n"
+"POT-Creation-Date: 2025-10-28 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+
+#. data-i18n: app.title
+msgid "AurumX Investor Dashboard"
+msgstr "Panel de inversores AurumX"
+
+#. data-i18n: sidebar.dashboard
+msgid "Investor Dashboard"
+msgstr "Panel de inversores"
+
+#. data-i18n: nav.overview
+msgid "Overview"
+msgstr "Resumen"
+
+#. data-i18n: nav.holdings
+msgid "Holdings"
+msgstr "Tenencias"
+
+#. data-i18n: nav.vaults
+msgid "Vaults"
+msgstr "Bóvedas"
+
+#. data-i18n: nav.audits
+msgid "Audits"
+msgstr "Auditorías"
+
+#. data-i18n: nav.credit
+msgid "Credit Line"
+msgstr "Línea de crédito"
+
+#. data-i18n: nav.research
+msgid "Research"
+msgstr "Investigación"
+
+#. data-i18n: nav.settings
+msgid "Settings"
+msgstr "Configuración"
+
+#. data-i18n: sidebar.collapse
+msgid "Collapse"
+msgstr "Contraer"
+
+#. data-i18n: sidebar.premium
+msgid "Premium • Aurum Elite"
+msgstr "Premium • Aurum Elite"
+
+#. data-i18n: overview.welcome
+msgid "Welcome back, {{ investor.name|default:\"Investor\" }}"
+msgstr "Bienvenido de nuevo, {{ investor.name|default:\"Inversor\" }}"
+
+#. data-i18n: overview.subtitle
+msgid "Your institutional-grade portfolio at a glance"
+msgstr "Su cartera de nivel institucional de un vistazo"
+
+#. data-i18n: overview.notifications
+msgid "Notifications"
+msgstr "Notificaciones"
+
+#. data-i18n: overview.portfolioValue
+msgid "Portfolio Value"
+msgstr "Valor de cartera"
+
+#. data-i18n: overview.goldPrice
+msgid "Gold Price (24h)"
+msgstr "Precio del oro (24h)"
+
+#. data-i18n: overview.marketDepth
+msgid "Market depth • Liquidity pools"
+msgstr "Profundidad del mercado • Pools de liquidez"
+
+#. data-i18n: overview.holdingsAllocation
+msgid "Holdings Allocation"
+msgstr "Asignación de tenencias"
+
+#. data-i18n: overview.byVaultCustody
+msgid "By Vault & Custody"
+msgstr "Por bóveda y custodia"
+
+#. data-i18n: overview.liveProof
+msgid "Live proof-of-reserve • Auditable"
+msgstr "Prueba de reserva en vivo • Auditable"
+
+#. data-i18n: overview.trade
+msgid "Trade"
+msgstr "Comerciar"
+
+#. data-i18n: overview.switzerlandVault
+msgid "Switzerland Vault"
+msgstr "Bóveda Suiza"
+
+#. data-i18n: overview.singaporeVault
+msgid "Singapore Vault"
+msgstr "Bóveda Singapur"
+
+#. data-i18n: overview.dubaiVault
+msgid "Dubai Vault"
+msgstr "Bóveda Dubái"
+
+#. data-i18n: overview.newYorkVault
+msgid "New York Vault"
+msgstr "Bóveda Nueva York"
+
+#. data-i18n: overview.recentActivity
+msgid "Recent Activity"
+msgstr "Actividad reciente"
+
+#. data-i18n: overview.viewAll
+msgid "View all"
+msgstr "Ver todo"
+
+#. data-i18n: overview.buyGold
+msgid "Buy Gold"
+msgstr "Comprar oro"
+
+#. data-i18n: overview.sellGold
+msgid "Sell Gold"
+msgstr "Vender oro"
+
+#. data-i18n: overview.transfer
+msgid "Transfer"
+msgstr "Transferir"
+
+#. data-i18n: overview.audit
+msgid "Audit"
+msgstr "Auditar"
+

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AurumX Investor Dashboard{% endblock %}</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/framer-motion/10.16.4/framer-motion.min.js"></script>
+    <!-- Alpine.js for lightweight interactivity (modals, small components) -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #07070a;
+            color: #f3f4f6;
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, #fcd34d, #f59e0b);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .sidebar-transition {
+            transition: width 0.3s ease;
+        }
+        
+        .price-up {
+            color: #10b981;
+        }
+        
+        .price-down {
+            color: #ef4444;
+        }
+
+        /* Alpine.js x-cloak helper to avoid flicker */
+        [x-cloak] { display: none !important; }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #1a1a1f;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #52525b;
+        }
+
+        /* Container styling – matches your UI */
+        /* Hide the "Google Translate" text label */
+
+        .my-translator .goog-te-gadget span {
+            display: none !important;
+        }
+
+        /* Hide the Google logo + power text */
+        .goog-te-gadget img,
+        .goog-logo-link {
+            display: none !important;
+        }
+
+        /* Remove top blue Google bar */
+        .goog-te-banner-frame {
+            display: none !important;
+        }
+        body { top: 0 !important; }
+
+        /* Keep only the dropdown */
+        .goog-te-gadget {
+            font-size: 0 !important; /* hides extra text */
+        }
+
+        /* Style the dropdown itself */
+        .goog-te-combo {
+            font-size: 12px !important;
+            background: #1f2937 !important; /* gray-800 */
+            color: #e5e7eb !important;      /* gray-200 */
+            border: 1px solid #374151 !important; /* gray-700 */
+            border-radius: 0.5rem !important;
+            padding: 5px 8px !important;
+        }
+
+        .VIpgJd-ZVi9od-l4eHX-hSRGPd {
+            display: none !important;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-[#07070a] text-gray-100">
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar-transition w-72 bg-[#0b0b0d] border-r border-gray-800 min-h-screen flex flex-col">
+            <a href="{% url 'website:home' %}" class="p-4 flex items-center gap-3 no-underline hover:opacity-80 transition-opacity">
+                <div class="w-9 h-9 rounded-2xl gold-gradient flex items-center justify-center text-black font-bold">A</div>
+                <div>
+                    <div class="font-semibold text-lg text-white">AurumX</div>
+                    <div class="text-xs text-gray-400">Investor Dashboard</div>
+                </div>
+            </a>
+            
+            <!-- Google Translate Widget -->
+            <div id="google_translate_element" class="px-4 mb-4"></div>
+
+            <script type="text/javascript">
+                function googleTranslateElementInit() {
+                    new google.translate.TranslateElement(
+                        {pageLanguage: 'en'},
+                        'google_translate_element'
+                    );
+                }
+            </script>
+
+            <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+
+            <nav class="mt-6 px-2 flex-1">
+                <a href="{% url 'dashboard:dashboard' %}"
+                class="nav-item flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors
+                {% if request.resolver_match.url_name == 'dashboard' %} bg-amber-400/10 border border-amber-400/20 {% else %} hover:bg-white/5 {% endif %}">
+                    <div class="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center text-xs">O</div>
+                    <div class="text-sm text-gray-200">Overview</div>
+                </a>
+                <a href="{% url 'dashboard:holdings' %}"
+                class="nav-item flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors
+                {% if request.resolver_match.url_name == 'holdings' %} bg-amber-400/10 border border-amber-400/20 {% else %} hover:bg-white/5 {% endif %}">
+                    <div class="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center text-xs">H</div>
+                    <div class="text-sm text-gray-200">Holdings</div>
+                </a>
+                <a href="{% url 'dashboard:vaults' %}"
+                class="nav-item flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors
+                {% if request.resolver_match.url_name == 'vaults' %} bg-amber-400/10 border border-amber-400/20 {% else %} hover:bg-white/5 {% endif %}">
+                    <div class="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center text-xs">V</div>
+                    <div class="text-sm text-gray-200">Vaults</div>
+                </a>
+                <a href="{% url 'dashboard:audits' %}"
+                class="nav-item flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors
+                {% if request.resolver_match.url_name == 'audits' %} bg-amber-400/10 border border-amber-400/20 {% else %} hover:bg-white/5 {% endif %}">
+                    <div class="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center text-xs">A</div>
+                    <div class="text-sm text-gray-200">Audits</div>
+                </a>
+                <a href="{% url 'dashboard:credit' %}"
+                class="nav-item flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors
+                {% if request.resolver_match.url_name == 'credit' %} bg-amber-400/10 border border-amber-400/20 {% else %} hover:bg-white/5 {% endif %}">
+                    <div class="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center text-xs">C</div>
+                    <div class="text-sm text-gray-200">Credit Line</div>
+                </a>
+                <a href="{% url 'dashboard:research' %}"
+                class="nav-item flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors
+                {% if request.resolver_match.url_name == 'research' %} bg-amber-400/10 border border-amber-400/20 {% else %} hover:bg-white/5 {% endif %}">
+                    <div class="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center text-xs">R</div>
+                    <div class="text-sm text-gray-200">Research</div>
+                </a>
+                <a href="{% url 'dashboard:settings' %}"
+                class="nav-item flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors
+                {% if request.resolver_match.url_name == 'settings' %} bg-amber-400/10 border border-amber-400/20 {% else %} hover:bg-white/5 {% endif %}">
+                    <div class="w-8 h-8 rounded-md bg-white/5 flex items-center justify-center text-xs">S</div>
+                    <div class="text-sm text-gray-200">Settings</div>
+                </a>
+            </nav>
+
+
+            <div class="mt-auto p-4 space-y-3">
+                <button id="toggle-sidebar" class="w-full p-2 rounded-md border border-gray-700 text-sm hover:bg-white/5 transition-colors">
+                    Collapse
+                </button>
+                <a href="{% url 'authentication:signout' %}" class="w-full p-2 rounded-md bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    Logout
+                </a>
+                <div class="text-xs text-gray-500 text-center">Premium • Aurum Elite</div>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="flex-1 p-6">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Toast / Django messages -->
+    {% if messages %}
+    <div id="toast-container" class="fixed top-6 right-6 z-50 space-y-2">
+        {% for message in messages %}
+        <div class="toast-item max-w-sm w-full bg-gray-900 border border-gray-700 text-sm text-white px-4 py-3 rounded shadow-lg transform transition-all duration-300 opacity-0 translate-y-2" role="status">
+            <div class="flex items-start gap-3">
+                <div class="flex-1">
+                    <div class="font-medium">{{ message.tags|default:'info'|title }}</div>
+                    <div class="mt-1 text-sm text-gray-300">{{ message }}</div>
+                </div>
+                <button class="close-toast text-gray-400 hover:text-gray-200">&times;</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+        // Show toasts then auto-hide
+        (function() {
+            const toasts = document.querySelectorAll('.toast-item');
+            toasts.forEach((t, i) => {
+                setTimeout(() => {
+                    t.classList.remove('opacity-0', 'translate-y-2');
+                    t.classList.add('opacity-100');
+                }, 50 + i * 100);
+
+                // Auto hide after 6s
+                setTimeout(() => {
+                    t.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => t.remove(), 400);
+                }, 6000 + i * 600);
+            });
+
+            document.querySelectorAll('.close-toast').forEach(btn => btn.addEventListener('click', function() {
+                const item = this.closest('.toast-item');
+                if (item) item.remove();
+            }));
+        })();
+    </script>
+    {% endif %}
+
+    <!-- JavaScript -->
+    <script>
+        // Internationalization
+        (function () {
+            const supportedLocales = ['en', 'fr', 'es', 'ar'];
+            function normalizeLocale(input) {
+                if (!input) return 'en';
+                const short = String(input).toLowerCase().split('-')[0];
+                return supportedLocales.includes(short) ? short : 'en';
+            }
+            let currentLocale = normalizeLocale(localStorage.getItem('locale') || navigator.language);
+            
+            const translations = {
+                en: {
+                    'app.title': 'AurumX Investor Dashboard',
+                    'sidebar.dashboard': 'Investor Dashboard',
+                    'nav.overview': 'Overview',
+                    'nav.holdings': 'Holdings',
+                    'nav.vaults': 'Vaults',
+                    'nav.audits': 'Audits',
+                    'nav.credit': 'Credit Line',
+                    'nav.research': 'Research',
+                    'nav.settings': 'Settings',
+                    'sidebar.collapse': 'Collapse',
+                    'sidebar.premium': 'Premium • Aurum Elite',
+                    'overview.welcome': 'Welcome back, {{ investor.name|default:"Investor" }}',
+                    'overview.subtitle': 'Your institutional-grade portfolio at a glance',
+                    'overview.notifications': 'Notifications',
+                    'overview.portfolioValue': 'Portfolio Value',
+                    'overview.goldPrice': 'Gold Price (24h)',
+                    'overview.marketDepth': 'Market depth • Liquidity pools',
+                    'overview.holdingsAllocation': 'Holdings Allocation',
+                    'overview.byVaultCustody': 'By Vault & Custody',
+                    'overview.liveProof': 'Live proof-of-reserve • Auditable',
+                    'overview.trade': 'Trade',
+                    'overview.switzerlandVault': 'Switzerland Vault',
+                    'overview.singaporeVault': 'Singapore Vault',
+                    'overview.dubaiVault': 'Dubai Vault',
+                    'overview.newYorkVault': 'New York Vault',
+                    'overview.recentActivity': 'Recent Activity',
+                    'overview.viewAll': 'View all',
+                    'overview.buyGold': 'Buy Gold',
+                    'overview.sellGold': 'Sell Gold',
+                    'overview.transfer': 'Transfer',
+                    'overview.audit': 'Audit'
+                },
+                fr: {
+                    'app.title': 'Tableau de bord investisseur AurumX',
+                    'sidebar.dashboard': 'Tableau de bord investisseur',
+                    'nav.overview': 'Vue d\'ensemble',
+                    'nav.holdings': 'Avoirs',
+                    'nav.vaults': 'Coffres',
+                    'nav.audits': 'Audits',
+                    'nav.credit': 'Ligne de crédit',
+                    'nav.research': 'Recherche',
+                    'nav.settings': 'Paramètres',
+                    'sidebar.collapse': 'Réduire',
+                    'sidebar.premium': 'Premium • Aurum Elite',
+                    'overview.welcome': 'Bon retour, {{ investor.name|default:"Investisseur" }}',
+                    'overview.subtitle': 'Votre portefeuille de niveau institutionnel en un coup d\'œil',
+                    'overview.notifications': 'Notifications',
+                    'overview.portfolioValue': 'Valeur du portefeuille',
+                    'overview.goldPrice': 'Prix de l\'or (24h)',
+                    'overview.marketDepth': 'Profondeur du marché • Pools de liquidité',
+                    'overview.holdingsAllocation': 'Allocation des avoirs',
+                    'overview.byVaultCustody': 'Par coffre et garde',
+                    'overview.liveProof': 'Preuve de réserve en direct • Auditable',
+                    'overview.trade': 'Négocier',
+                    'overview.switzerlandVault': 'Coffre Suisse',
+                    'overview.singaporeVault': 'Coffre Singapour',
+                    'overview.dubaiVault': 'Coffre Dubaï',
+                    'overview.newYorkVault': 'Coffre New York',
+                    'overview.recentActivity': 'Activité récente',
+                    'overview.viewAll': 'Voir tout',
+                    'overview.buyGold': 'Acheter de l\'or',
+                    'overview.sellGold': 'Vendre de l\'or',
+                    'overview.transfer': 'Transférer',
+                    'overview.audit': 'Audit'
+                },
+                es: {
+                    'app.title': 'Panel de inversores AurumX',
+                    'sidebar.dashboard': 'Panel de inversores',
+                    'nav.overview': 'Resumen',
+                    'nav.holdings': 'Tenencias',
+                    'nav.vaults': 'Bóvedas',
+                    'nav.audits': 'Auditorías',
+                    'nav.credit': 'Línea de crédito',
+                    'nav.research': 'Investigación',
+                    'nav.settings': 'Configuración',
+                    'sidebar.collapse': 'Contraer',
+                    'sidebar.premium': 'Premium • Aurum Elite',
+                    'overview.welcome': 'Bienvenido de nuevo, {{ investor.name|default:"Inversor" }}',
+                    'overview.subtitle': 'Su cartera de nivel institucional de un vistazo',
+                    'overview.notifications': 'Notificaciones',
+                    'overview.portfolioValue': 'Valor de cartera',
+                    'overview.goldPrice': 'Precio del oro (24h)',
+                    'overview.marketDepth': 'Profundidad del mercado • Pools de liquidez',
+                    'overview.holdingsAllocation': 'Asignación de tenencias',
+                    'overview.byVaultCustody': 'Por bóveda y custodia',
+                    'overview.liveProof': 'Prueba de reserva en vivo • Auditable',
+                    'overview.trade': 'Comerciar',
+                    'overview.switzerlandVault': 'Bóveda Suiza',
+                    'overview.singaporeVault': 'Bóveda Singapur',
+                    'overview.dubaiVault': 'Bóveda Dubái',
+                    'overview.newYorkVault': 'Bóveda Nueva York',
+                    'overview.recentActivity': 'Actividad reciente',
+                    'overview.viewAll': 'Ver todo',
+                    'overview.buyGold': 'Comprar oro',
+                    'overview.sellGold': 'Vender oro',
+                    'overview.transfer': 'Transferir',
+                    'overview.audit': 'Auditar'
+                },
+                ar: {
+                    'app.title': 'لوحة تحكم المستثمرين أوروم إكس',
+                    'sidebar.dashboard': 'لوحة تحكم المستثمرين',
+                    'nav.overview': 'نظرة عامة',
+                    'nav.holdings': 'الممتلكات',
+                    'nav.vaults': 'الخزائن',
+                    'nav.audits': 'التدقيق',
+                    'nav.credit': 'خط الائتمان',
+                    'nav.research': 'البحث',
+                    'nav.settings': 'الإعدادات',
+                    'sidebar.collapse': 'طي',
+                    'sidebar.premium': 'بريميوم • أوروم إيليت',
+                    'overview.welcome': 'مرحباً بعودتك، {{ investor.name|default:"مستثمر" }}',
+                    'overview.subtitle': 'محفظتك المؤسسية في لمحة',
+                    'overview.notifications': 'الإشعارات',
+                    'overview.portfolioValue': 'قيمة المحفظة',
+                    'overview.goldPrice': 'سعر الذهب (24 ساعة)',
+                    'overview.marketDepth': 'عمق السوق • برك السيولة',
+                    'overview.holdingsAllocation': 'تخصيص الممتلكات',
+                    'overview.byVaultCustody': 'حسب الخزنة والوصاية',
+                    'overview.liveProof': 'إثبات الاحتياطي المباشر • قابل للتدقيق',
+                    'overview.trade': 'تداول',
+                    'overview.switzerlandVault': 'خزنة سويسرا',
+                    'overview.singaporeVault': 'خزنة سنغافورة',
+                    'overview.dubaiVault': 'خزنة دبي',
+                    'overview.newYorkVault': 'خزنة نيويورك',
+                    'overview.recentActivity': 'النشاط الأخير',
+                    'overview.viewAll': 'عرض الكل',
+                    'overview.buyGold': 'شراء ذهب',
+                    'overview.sellGold': 'بيع ذهب',
+                    'overview.transfer': 'تحويل',
+                    'overview.audit': 'تدقيق'
+                }
+            };
+
+            // Initialize translations
+            updateTranslations();
+
+            // Language selector
+            document.getElementById('localeSelect').addEventListener('change', function() {
+                currentLocale = this.value;
+                localStorage.setItem('locale', currentLocale);
+                updateTranslations();
+            });
+
+            // Set current locale in selector
+            document.getElementById('localeSelect').value = currentLocale;
+        })();
+
+        // Toggle sidebar functionality
+        document.getElementById('toggle-sidebar').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            const isCollapsed = sidebar.classList.contains('w-16');
+            
+            if (isCollapsed) {
+                sidebar.classList.remove('w-16');
+                sidebar.classList.add('w-72');
+                this.textContent = 'Collapse';
+            } else {
+                sidebar.classList.remove('w-72');
+                sidebar.classList.add('w-16');
+                this.textContent = 'Expand';
+            }
+        });
+
+        // Navigation functionality
+        function showSection(sectionName) {
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('bg-amber-400/10', 'border-amber-400/20');
+                item.classList.add('hover:bg-white/5');
+            });
+            
+            // Add active class to clicked nav item
+            const activeNav = document.querySelector(`[data-nav="${sectionName}"]`);
+            if (activeNav) {
+                activeNav.classList.add('bg-amber-400/10', 'border-amber-400/20');
+                activeNav.classList.remove('hover:bg-white/5');
+            }
+            
+            // Show appropriate content section
+            const sections = {
+                'holdings': 'Holdings management and portfolio allocation details',
+                'vaults': 'Vault locations, storage capacity, and security information',
+                'audits': 'Audit reports, compliance status, and verification documents',
+                'credit': 'Credit line applications, terms, and available borrowing power',
+                'research': 'Market analysis, gold price forecasts, and investment research',
+                'settings': 'Account settings, preferences, and security configurations'
+            };
+            
+            // For now, show an alert. In a full implementation, you'd load different content
+            if (sections[sectionName]) {
+                // Create a temporary content area to show the section
+                showTemporaryContent(sectionName, sections[sectionName]);
+            }
+        }
+        
+        function showTemporaryContent(sectionName, description) {
+            // Create or update a temporary content area
+            let tempContent = document.getElementById('temp-content');
+            if (!tempContent) {
+                tempContent = document.createElement('div');
+                tempContent.id = 'temp-content';
+                tempContent.className = 'p-6';
+                document.querySelector('main').appendChild(tempContent);
+            }
+            
+            // Hide the overview section if it exists
+            const overviewSection = document.getElementById('overview-section');
+            if (overviewSection) {
+                overviewSection.style.display = 'none';
+            }
+            
+            // Show temporary content
+            tempContent.innerHTML = `
+                <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                    <h2 class="text-2xl font-bold mb-4 capitalize">${sectionName.replace(/([A-Z])/g, ' $1').trim()}</h2>
+                    <p class="text-gray-300 mb-4">${description}</p>
+                    <div class="text-sm text-gray-400">
+                        This section will be fully implemented with dynamic content from the Django backend.
+                        For now, this is a placeholder to demonstrate the navigation functionality.
+                    </div>
+                    <button onclick="showOverview()" class="mt-4 px-4 py-2 bg-amber-300 text-black font-semibold rounded-lg hover:bg-amber-400 transition-colors">
+                        Back to Overview
+                    </button>
+                </div>
+            `;
+            tempContent.style.display = 'block';
+        }
+        
+        function showOverview() {
+            // Hide temporary content
+            const tempContent = document.getElementById('temp-content');
+            if (tempContent) {
+                tempContent.style.display = 'none';
+            }
+            
+            // Show overview section
+            const overviewSection = document.getElementById('overview-section');
+            if (overviewSection) {
+                overviewSection.style.display = 'block';
+            }
+            
+            // Reset nav active state
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('bg-amber-400/10', 'border-amber-400/20');
+                item.classList.add('hover:bg-white/5');
+            });
+            
+            // Make overview nav item active
+            const overviewNav = document.querySelector('[data-nav="overview"]');
+            if (overviewNav) {
+                overviewNav.classList.add('bg-amber-400/10', 'border-amber-400/20');
+                overviewNav.classList.remove('hover:bg-white/5');
+            }
+        }
+
+        // Add hover effects to all interactive elements
+        const interactiveElements = document.querySelectorAll('button, [class*="hover"]');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-1px)';
+            });
+            
+            el.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!-- templates/admin_dashboard/vaults/manage.html -->
+{% extends "admin_dashboard/base.html" %}
+
+{% block title %}Manage Vault - {{ vault.name }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Manage Vault - {{ vault.name }}</h1>
+        <a href="{% url 'admin_dashboard:vaults' %}" class="px-4 py-2 bg-gray-700 text-white rounded">Back to Vaults</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Vault Settings -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Vault Settings</h2>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-400 mb-1">Vault Name</label>
+                        <input type="text" id="name" name="name" required
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3"
+                            value="{{ vault.name }}">
+                    </div>
+
+                    <div>
+                        <label for="description" class="block text-sm font-medium text-gray-400 mb-1">Description</label>
+                        <textarea id="description" name="description" rows="3"
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3">{{ vault.description }}</textarea>
+                    </div>
+
+                    <div>
+                        <label for="total_capacity" class="block text-sm font-medium text-gray-400 mb-1">Total Capacity (oz)</label>
+                        <input type="number" id="total_capacity" name="total_capacity" step="0.00000001" required
+                            class="block w-full bg-gray-800 border border-gray-700 rounded-md py-2 px-3"
+                            value="{{ vault.total_capacity|floatformat:8 }}">
+                    </div>
+
+                    <div class="flex items-center">
+                        <input type="checkbox" id="is_active" name="is_active"
+                            class="w-4 h-4 text-amber-500 bg-gray-800 border-gray-700 rounded focus:ring-amber-500"
+                            {% if vault.is_active %}checked{% endif %}>
+                        <label for="is_active" class="ml-2 text-sm font-medium text-gray-400">
+                            Active
+                        </label>
+                    </div>
+
+                    <div class="flex justify-end space-x-4 mt-6">
+                        <button type="submit" class="px-4 py-2 bg-amber-500 text-black rounded">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Vault Stats -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Vault Statistics</h2>
+            <dl class="grid grid-cols-2 gap-4">
+                <dt class="text-gray-400">Current Capacity</dt>
+                <dd>{{ vault.current_capacity|floatformat:8 }} oz</dd>
+                
+                <dt class="text-gray-400">Available Space</dt>
+                <dd>{{ vault.available_capacity|floatformat:8 }} oz</dd>
+                
+                <dt class="text-gray-400">Usage</dt>
+                <dd>{{ vault.usage_percentage|floatformat:1 }}%</dd>
+                
+                <dt class="text-gray-400">Type</dt>
+                <dd>{{ vault.get_vault_type_display }}</dd>
+                
+                <dt class="text-gray-400">Location</dt>
+                <dd>{{ vault.location }}</dd>
+                
+                <dt class="text-gray-400">Status</dt>
+                <dd>
+                    <span class="px-2 py-1 text-sm rounded
+                        {% if vault.is_active %}bg-green-500/20 text-green-400
+                        {% else %}bg-red-500/20 text-red-400{% endif %}">
+                        {{ vault.is_active|yesno:"Active,Inactive" }}
+                    </span>
+                </dd>
+            </dl>
+        </div>
+
+        <!-- Current Allocations -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Current Allocations</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400">
+                            <th class="pb-4">Investor</th>
+                            <th class="pb-4 text-right">Amount</th>
+                            <th class="pb-4 text-right">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for allocation in allocations %}
+                        <tr class="border-t border-gray-800">
+                            <td class="py-2">
+                                <a href="{% url 'admin_dashboard:user_detail' user.id %}"
+                                    class="text-amber-400 hover:text-amber-300">
+                                    {{ allocation.portfolio.investor.user.username }}
+                                </a>
+                            </td>
+                            <td class="py-2 text-right">{{ allocation.current_amount|floatformat:8 }} oz</td>
+                            <td class="py-2 text-right">{{ allocation.percentage|floatformat:1 }}%</td>
+                        </tr>
+                        {% empty %}
+                        <tr class="border-t border-gray-800">
+                            <td colspan="3" class="py-4 text-center text-gray-400">No allocations yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Audits -->
+        <div class="bg-gray-900 rounded-lg p-6">
+            <h2 class="text-lg font-semibold mb-4">Recent Audits</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400">
+                            <th class="pb-4">Date</th>
+                            <th class="pb-4">Action</th>
+                            <th class="pb-4">Investor</th>
+                            <th class="pb-4 text-right">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for audit in recent_audits %}
+                        <tr class="border-t border-gray-800">
+                            <td class="py-2">{{ audit.timestamp|date:"M d, Y H:i" }}</td>
+                            <td class="py-2">{{ audit.get_action_type_display }}</td>
+                            <td class="py-2">
+                                <a href="{% url 'admin_dashboard:user_detail' audit.investor.user.id %}"
+                                    class="text-amber-400 hover:text-amber-300">
+                                    {{ audit.investor.user.username }}
+                                </a>
+                            </td>
+                            <td class="py-2 text-right">{{ audit.amount|floatformat:8 }} oz</td>
+                        </tr>
+                        {% empty %}
+                        <tr class="border-t border-gray-800">
+                            <td colspan="4" class="py-4 text-center text-gray-400">No audit records yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

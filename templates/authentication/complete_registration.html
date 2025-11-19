@@ -1,0 +1,90 @@
+{% extends 'authentication/base.html' %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8 text-center">
+        <!-- Success Animation -->
+        <div class="mx-auto">
+            <div class="w-24 h-24 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-6">
+                <svg class="w-12 h-12 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div>
+            <h1 class="text-3xl font-bold">Registration Complete!</h1>
+            <p class="text-gray-400 mt-2">Welcome to AurumX. Your account is being set up.</p>
+        </div>
+
+        <!-- Status -->
+        <div class="bg-gray-900/50 rounded-lg p-6 border border-gray-800">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-300">Account Created</span>
+                    <span class="px-2 py-1 bg-green-500/20 text-green-400 rounded-full text-xs">✓ Complete</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-300">Identity Verification</span>
+                    <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-xs">Pending</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-300">Portfolio Setup</span>
+                    <span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full text-xs">In Progress</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="bg-gray-900/50 rounded-lg p-6 border border-gray-800 text-left">
+            <h3 class="text-lg font-semibold mb-4">What's Next?</h3>
+            <div class="space-y-3 text-sm">
+                <div class="flex items-start">
+                    <div class="w-2 h-2 bg-amber-400 rounded-full mt-2 mr-3"></div>
+                    <div>
+                        <div class="font-medium">Verification Review</div>
+                        <div class="text-gray-400">Our team will review your documents within 1-3 business days</div>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="w-2 h-2 bg-amber-400 rounded-full mt-2 mr-3"></div>
+                    <div>
+                        <div class="font-medium">Account Activation</div>
+                        <div class="text-gray-400">You'll receive an email once your account is fully activated</div>
+                    </div>
+                </div>
+                <div class="flex items-start">
+                    <div class="w-2 h-2 bg-amber-400 rounded-full mt-2 mr-3"></div>
+                    <div>
+                        <div class="font-medium">Portfolio Access</div>
+                        <div class="text-gray-400">Start investing in tokenized gold once verification is complete</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="space-y-4">
+            <a href="{% url 'dashboard:dashboard' %}" class="w-full bg-amber-400 text-black px-6 py-3 rounded-lg font-semibold hover:bg-amber-300 transition-colors block">
+                Go to Dashboard
+            </a>
+            <a href="{% url 'website:home' %}" class="w-full border border-gray-700 px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors block">
+                Return to Home
+            </a>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="text-center">
+            <p class="text-sm text-gray-400">
+                Questions? Contact us at 
+                <a href="mailto:support@aurumx.com" class="text-amber-400 hover:text-amber-300">support@aurumx.com</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
